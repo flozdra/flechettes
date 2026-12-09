@@ -1,12 +1,26 @@
 <script lang="ts" setup>
 import { whenever } from "@vueuse/core";
+import type { CricketGameStats } from "~/core/types";
 
 interface Props {
   playerName: string;
   isCurrentPlayer: boolean;
   table: CricketTable;
+  stats?: CricketGameStats;
 }
 const props = defineProps<Props>();
+
+const dartsPerTarget = computed(() => {
+  const s = props.stats;
+  if (!s || s.totalTargetsClosed === 0) return null;
+  return ((s.totalTurnsPlayed * 3) / s.totalTargetsClosed).toFixed(1);
+});
+
+const precision = computed(() => {
+  const s = props.stats;
+  if (!s || s.totalTurnsPlayed === 0) return null;
+  return Math.round((s.totalHits / (s.totalTurnsPlayed * 3)) * 100);
+});
 
 /**
  * Smooth scroll to the active player
@@ -52,5 +66,18 @@ onMounted(() => {
       <CricketScoreIconMobile label="16" :score="table[16]" />
       <CricketScoreIconMobile label="15" :score="table[15]" />
     </div>
+
+    <p
+      v-if="dartsPerTarget !== null || precision !== null"
+      class="font-normal mt-2 text-muted text-xs"
+    >
+      <template v-if="dartsPerTarget !== null"
+        >{{ dartsPerTarget }} fléch. / section</template
+      >
+      <template v-if="dartsPerTarget !== null && precision !== null">
+        ·
+      </template>
+      <template v-if="precision !== null">{{ precision }}% précision</template>
+    </p>
   </div>
 </template>

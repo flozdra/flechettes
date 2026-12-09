@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { DartThrowRecord } from "~/core/sections";
+
 interface Props {
   playerNames: string[];
   throws: DartThrowRecord[][];

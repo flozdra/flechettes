@@ -1,10 +1,13 @@
 <script lang="ts" setup>
+import type { Section } from "~/core/types";
+import type { DartThrowRecord } from "~/core/sections";
+
 interface Props {
   canUndo: boolean;
   currentThrows: DartThrowRecord[];
   invalidTurn?: boolean;
   showScore?: boolean;
-  winningCombination?: DartThrow[];
+  winningCombination?: Section[];
 }
 const props = defineProps<Props>();
 const emits = defineEmits<{ undo: []; confirmThrows: [] }>();
