@@ -5,17 +5,18 @@ import {
   type Section,
   type SectionId,
   type ThrowCoordinates,
+  type ThrowInTurn,
 } from "~/core/types";
-import { Sections, type DartThrowRecord } from "~/core/sections";
+import { Sections } from "~/core/sections";
 
 const props = defineProps<{
   disabled?: boolean;
-  hits: DartThrowRecord[];
+  hits: ThrowInTurn[];
   highlights?: SectionId[];
 }>();
 
 const emit = defineEmits<{
-  hit: [dartThrow: Section, coordinates: ThrowCoordinates];
+  hit: [section: Section, coordinates: ThrowCoordinates];
 }>();
 
 const settings = useSettings();
@@ -25,7 +26,7 @@ const sounds = useSounds();
  * Handle the dartboard events
  */
 const board = ref<SVGSVGElement>();
-const tooltip = ref({ dartThrow: null as Section | null, x: 0, y: 0 });
+const tooltip = ref({ section: null as Section | null, x: 0, y: 0 });
 
 /**
  * Retrieve the coordinates of the SVG dartboard from the mouse event
@@ -44,25 +45,25 @@ function getThrowCoordinates(evt: MouseEvent): ThrowCoordinates {
   };
 }
 
-function handleClick(evt: MouseEvent, dartThrow: Section) {
+function handleClick(evt: MouseEvent, section: Section) {
   evt.stopPropagation();
-  emit("hit", dartThrow, getThrowCoordinates(evt));
+  emit("hit", section, getThrowCoordinates(evt));
   sounds.hitDart.play();
 }
 
-function handleMove(evt: MouseEvent, dartThrow: Section) {
+function handleMove(evt: MouseEvent, section: Section) {
   evt.stopPropagation();
   const { x, y } = getThrowCoordinates(evt);
-  tooltip.value = { dartThrow, x, y };
+  tooltip.value = { section, x, y };
 }
 
 /**
  * Draw the hit markers on the dartboard
  */
-function drawHitMarker(dartThrowRecord: DartThrowRecord) {
+function drawHitMarker(hit: ThrowInTurn) {
   if (!board.value) return;
 
-  const color = dartThrowRecord.dartThrow.color;
+  const color = Sections[hit.sectionId].color;
   // Override the color if it's beige or black
   const strokeColor = [Colors.Beige, Colors.Black].includes(color)
     ? Colors.Black
@@ -77,12 +78,12 @@ function drawHitMarker(dartThrowRecord: DartThrowRecord) {
   `);
   hitMarker.setAttribute("width", "7");
   hitMarker.setAttribute("height", "7");
-  hitMarker.setAttribute("id", "hit-marker-" + dartThrowRecord.id);
+  hitMarker.setAttribute("id", "hit-marker-" + hit.throwIndex);
   hitMarker.setAttribute("class", "hit-marker");
   hitMarker.setAttribute("pointer-events", "none");
   hitMarker.setAttribute(
     "transform",
-    `translate(${dartThrowRecord.coordinates.x}, ${dartThrowRecord.coordinates.y})`,
+    `translate(${hit.coordinates.x}, ${hit.coordinates.y})`,
   );
   board.value.querySelector("#hit-markers")?.appendChild(hitMarker);
 }
@@ -111,22 +112,22 @@ onMounted(() => {
 /**
  * Define the attributes for each segment of the dartboard
  */
-function getAttributes(dartThrow: Section) {
+function getAttributes(section: Section) {
   const showHighlights =
     settings.value.highlightNumbers && !!props.highlights?.length;
-  const isHighlighted = props.highlights?.includes(dartThrow.id);
+  const isHighlighted = props.highlights?.includes(section.id);
 
   return {
-    fill: dartThrow.color,
+    fill: section.color,
     stroke: Colors.Beige,
     "stroke-width": showHighlights ? 0 : 1,
     class: [
-      dartThrow.color === Colors.Green && "green-section",
-      dartThrow.color === Colors.Red && "red-section",
+      section.color === Colors.Green && "green-section",
+      section.color === Colors.Red && "red-section",
       showHighlights && !isHighlighted && " brightness-40",
     ],
-    onmouseup: (evt: MouseEvent) => handleClick(evt, dartThrow),
-    onmousemove: (evt: MouseEvent) => handleMove(evt, dartThrow),
+    onmouseup: (evt: MouseEvent) => handleClick(evt, section),
+    onmousemove: (evt: MouseEvent) => handleMove(evt, section),
   };
 }
 
@@ -135,12 +136,12 @@ function getAttributes(dartThrow: Section) {
  */
 function handleMoveOut(evt: MouseEvent) {
   evt.stopPropagation();
-  tooltip.value = { dartThrow: null, x: 0, y: 0 };
+  tooltip.value = { section: null, x: 0, y: 0 };
 }
 
 whenever(
   () => props.disabled,
-  () => (tooltip.value = { dartThrow: null, x: 0, y: 0 }),
+  () => (tooltip.value = { section: null, x: 0, y: 0 }),
 );
 </script>
 
@@ -702,7 +703,7 @@ whenever(
         <feBlend in="SourceGraphic" in2="blurOut" />
       </filter>
     </defs>
-    <g v-if="tooltip.dartThrow !== null">
+    <g v-if="tooltip.section !== null">
       <rect
         width="32"
         height="20"
@@ -712,23 +713,23 @@ whenever(
         pointer-events="none"
         :x="tooltip.x + 16"
         :y="tooltip.y - 18"
-        :fill="tooltip.dartThrow.color"
+        :fill="tooltip.section.color"
         :stroke="
-          tooltip.dartThrow.color === Colors.Beige ? Colors.Black : Colors.Beige
+          tooltip.section.color === Colors.Beige ? Colors.Black : Colors.Beige
         "
       />
       <text
-        v-if="tooltip.dartThrow !== null"
+        v-if="tooltip.section !== null"
         :x="tooltip.x + 12 + 20"
         :y="tooltip.y + -18 + 14"
         :fill="
-          tooltip.dartThrow.color === Colors.Beige ? Colors.Black : Colors.Beige
+          tooltip.section.color === Colors.Beige ? Colors.Black : Colors.Beige
         "
         font-size="12px"
         text-anchor="middle"
         pointer-events="none"
       >
-        {{ tooltip.dartThrow.id }}
+        {{ tooltip.section.id }}
       </text>
     </g>
   </svg>

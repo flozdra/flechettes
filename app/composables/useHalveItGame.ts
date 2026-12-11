@@ -1,7 +1,6 @@
 import { liveQuery } from "dexie";
 import { db } from "~/core/db";
 import { computeGameState, computeLiveStats } from "~/core/engine";
-import { Sections, type DartThrowRecord } from "~/core/sections";
 import { recordThrowCommand } from "~/core/commands/record-throw";
 import { confirmTurnCommand } from "~/core/commands/confirm-turn";
 import { undoCommand } from "~/core/commands/undo";
@@ -10,6 +9,7 @@ import type {
   HalveItGameState,
   HalveItGameStats,
   Section,
+  ThrowInTurn,
   SectionId,
   ThrowCoordinates,
 } from "~/core/types";
@@ -42,14 +42,9 @@ export function useHalveItGame(gameId: number) {
 
   onUnmounted(() => subscription.unsubscribe());
 
-  const currentThrows = computed<DartThrowRecord[]>(() => {
-    if (!state.value) return [];
-    return state.value.currentTurn.throws.map((t) => ({
-      id: t.throwIndex,
-      dartThrow: Sections[t.sectionId],
-      coordinates: t.coordinates,
-    }));
-  });
+  const currentThrows = computed<ThrowInTurn[]>(
+    () => state.value?.currentTurn.throws ?? [],
+  );
 
   const isCurrentTurnOver = computed<boolean>(() => {
     if (!state.value) return false;
@@ -80,16 +75,9 @@ export function useHalveItGame(gameId: number) {
     );
   });
 
-  const throwStack = computed<DartThrowRecord[][]>(() => {
-    if (!state.value) return [];
-    return state.value.turnHistory.map((turn) =>
-      turn.throws.map((t) => ({
-        id: t.throwIndex,
-        dartThrow: Sections[t.sectionId],
-        coordinates: t.coordinates,
-      })),
-    );
-  });
+  const throwStack = computed<ThrowInTurn[][]>(
+    () => state.value?.turnHistory.map((turn) => turn.throws) ?? [],
+  );
 
   async function recordThrow(
     section: Section,

@@ -3,7 +3,6 @@ import {
   type Section,
   type SectionId,
   type SegmentNumbers,
-  type ThrowCoordinates,
 } from "~/core/types";
 
 const blackOrRedNumbers = new Set([20, 18, 13, 10, 2, 3, 7, 8, 14, 12]);
@@ -38,9 +37,3 @@ export const Sections: Record<SectionId, Section> = {
   SB: { id: "SB", color: Colors.Green, score: 25 },
   DB: { id: "DB", color: Colors.Red, score: 50 },
 };
-
-export interface DartThrowRecord {
-  id: number;
-  dartThrow: Section;
-  coordinates: ThrowCoordinates;
-}

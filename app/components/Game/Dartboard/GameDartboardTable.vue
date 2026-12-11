@@ -1,17 +1,23 @@
 <script lang="ts" setup>
-import { Colors, type Section, type SectionId, type ThrowCoordinates } from "~/core/types";
-import { Sections, type DartThrowRecord } from "~/core/sections";
+import {
+  Colors,
+  type Section,
+  type SectionId,
+  type ThrowCoordinates,
+  type ThrowInTurn,
+} from "~/core/types";
+import { Sections } from "~/core/sections";
 
 const props = defineProps<{
   disabled?: boolean;
-  hits: DartThrowRecord[];
+  hits: ThrowInTurn[];
   highlights?: SectionId[];
   /** Only display cricket numbers */
   onlyCricket?: boolean;
 }>();
 
 const emit = defineEmits<{
-  hit: [dartThrow: Section, coordinates: ThrowCoordinates];
+  hit: [section: Section, coordinates: ThrowCoordinates];
 }>();
 
 const settings = useSettings();
@@ -20,28 +26,28 @@ const sounds = useSounds();
 /**
  * Emit a new hit event with dummy coordinates (0,0) since this is not a dartboard
  */
-function emitNewHit(dartThrow: Section) {
+function emitNewHit(section: Section) {
   const coordinates = { x: -100, y: -100 };
-  emit("hit", dartThrow, coordinates);
+  emit("hit", section, coordinates);
   sounds.hitDart.play();
 }
 
 /**
  * Define the attributes for each button of the table
  */
-function getAttributes(dartThrow: Section) {
+function getAttributes(section: Section) {
   const highlightEnabled =
     settings.value.highlightNumbers && props.highlights?.length;
 
   const isHighlighted =
     highlightEnabled &&
-    props.highlights.includes(dartThrow.id) &&
-    dartThrow.id !== "OUT";
+    props.highlights.includes(section.id) &&
+    section.id !== "OUT";
 
   const backgroundColor =
-    dartThrow.id === "DB" || dartThrow.id.startsWith("T")
+    section.id === "DB" || section.id.startsWith("T")
       ? Colors.Red
-      : dartThrow.id === "SB" || dartThrow.id.startsWith("D")
+      : section.id === "SB" || section.id.startsWith("D")
         ? Colors.Green
         : Colors.Black;
 
@@ -56,7 +62,7 @@ function getAttributes(dartThrow: Section) {
     disabled: props.disabled,
     touchAction: "manipulation",
     style: { backgroundColor: backgroundColor + "CC" }, // Opacity 80%
-    onClick: () => emitNewHit(dartThrow),
+    onClick: () => emitNewHit(section),
   };
 }
 
@@ -88,11 +94,11 @@ const TripleSections = computed(() => {
         {{ Sections.OUT.id }}
       </button>
       <button
-        v-for="dartThrow in SimpleSections"
-        :key="dartThrow.id"
-        v-bind="getAttributes(dartThrow)"
+        v-for="section in SimpleSections"
+        :key="section.id"
+        v-bind="getAttributes(section)"
       >
-        {{ dartThrow.id }}
+        {{ section.id }}
       </button>
     </div>
 
@@ -102,11 +108,11 @@ const TripleSections = computed(() => {
         {{ Sections.SB.id }}
       </button>
       <button
-        v-for="dartThrow in DoubleSections"
-        :key="dartThrow.id"
-        v-bind="getAttributes(dartThrow)"
+        v-for="section in DoubleSections"
+        :key="section.id"
+        v-bind="getAttributes(section)"
       >
-        {{ dartThrow.id }}
+        {{ section.id }}
       </button>
     </div>
 
@@ -116,11 +122,11 @@ const TripleSections = computed(() => {
         {{ Sections.DB.id }}
       </button>
       <button
-        v-for="dartThrow in TripleSections"
-        :key="dartThrow.id"
-        v-bind="getAttributes(dartThrow)"
+        v-for="section in TripleSections"
+        :key="section.id"
+        v-bind="getAttributes(section)"
       >
-        {{ dartThrow.id }}
+        {{ section.id }}
       </button>
     </div>
   </div>
