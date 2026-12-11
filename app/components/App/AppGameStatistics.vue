@@ -35,10 +35,9 @@ const favoriteMode = computed(() => {
 
   const [mode, count] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]!;
   const names: Record<string, string> = {
-    "501": "Double Out · 501",
-    "301": "Double Out · 301",
+    doubleOut: "Double Out",
     cricket: "Cricket",
-    halve_it: "Halve It",
+    halveIt: "Halve It",
   };
   return { name: names[mode] ?? mode, count };
 });

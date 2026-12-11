@@ -31,7 +31,7 @@ export function computeGameState(
     if (isFinished) break;
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
 
-    if (event.type === "throw_recorded") {
+    if (event.type === "throwRecorded") {
       const { sectionId, coordinates, throwIndex } = event.payload;
       currentThrows.push({ sectionId, coordinates, throwIndex });
 
@@ -43,7 +43,7 @@ export function computeGameState(
           scores.set(currentPlayerId, remaining);
         }
       }
-    } else if (event.type === "turn_confirmed") {
+    } else if (event.type === "turnConfirmed") {
       const wasBust = isBust;
       if (isBust)
         scores.set(currentPlayerId, scoreAtTurnStart.get(currentPlayerId)!);
@@ -126,7 +126,7 @@ export function computeLiveStats(
     if (isFinished) break;
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
 
-    if (event.type === "throw_recorded") {
+    if (event.type === "throwRecorded") {
       const { sectionId, coordinates, throwIndex } = event.payload;
       currentThrows.push({ sectionId, coordinates, throwIndex });
 
@@ -139,7 +139,7 @@ export function computeLiveStats(
         }
       }
     } else {
-      // turn_confirmed
+      // turnConfirmed
       const playerStats = stats.get(currentPlayerId)!;
       const startScore = scoreAtTurnStart.get(currentPlayerId)!;
       const wasBust = isBust;

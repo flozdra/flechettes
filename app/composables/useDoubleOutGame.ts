@@ -13,33 +13,23 @@ import type {
   ThrowCoordinates,
 } from "~/core/types";
 
-export function useDoubleOutGame(gameId: number) {
-  const game = ref<DoubleOutGame | null>(null);
+export function useDoubleOutGame(game: DoubleOutGame) {
+  const gameId = game.id;
   const state = ref<DoubleOutGameState | null>(null);
   const liveStats = ref<Map<number, DoubleOutGameStats>>(new Map());
   const loading = ref(true);
 
-  const subscription = liveQuery(async () => {
-    const g = await db.games.get(gameId);
-    if (!g || (g.mode !== "501" && g.mode !== "301")) return null;
-    const events = await db.events.where({ gameId }).sortBy("id");
-    return { game: g as DoubleOutGame, events };
-  }).subscribe({
-    next(value) {
-      if (!value) {
-        game.value = null;
-        state.value = null;
-      } else {
-        game.value = value.game;
-        state.value = computeGameState(
-          value.game,
-          value.events,
-        ) as DoubleOutGameState;
-        liveStats.value = computeLiveStats(
-          value.game,
-          value.events,
-        ) as Map<number, DoubleOutGameStats>;
-      }
+  // The game itself never changes (players and config are fixed), so only
+  // its events need to be observed.
+  const subscription = liveQuery(() =>
+    db.events.where({ gameId }).sortBy("id"),
+  ).subscribe({
+    next(events) {
+      state.value = computeGameState(game, events) as DoubleOutGameState;
+      liveStats.value = computeLiveStats(game, events) as Map<
+        number,
+        DoubleOutGameStats
+      >;
       loading.value = false;
     },
   });
@@ -92,7 +82,6 @@ export function useDoubleOutGame(gameId: number) {
 
   return {
     loading,
-    game,
     state,
     liveStats,
     currentThrows,

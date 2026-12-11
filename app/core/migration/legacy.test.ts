@@ -20,7 +20,7 @@ describe("parseLegacyGame", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.draft.mode).toBe("501");
+    expect(result.draft.mode).toBe("doubleOut");
     expect(result.draft.config).toEqual({ startingScore: 501, doubleOut: true });
     expect(result.draft.playerNames).toEqual(["Flo", "Max"]);
   });
@@ -41,7 +41,7 @@ describe("parseLegacyGame", () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.draft.mode).toBe("301");
+    expect(result.draft.mode).toBe("doubleOut");
     expect(result.draft.config).toEqual({ startingScore: 301, doubleOut: false });
     expect(result.draft.turns.map((t) => t.map((x) => x.sectionId))).toEqual([
       ["S1"],
@@ -73,7 +73,7 @@ describe("parseLegacyGame", () => {
 });
 
 describe("buildLegacyEvents", () => {
-  const base = { createdAt: new Date(0), mode: "501" as const, config: { startingScore: 501, doubleOut: false } };
+  const base = { createdAt: new Date(0), mode: "doubleOut" as const, config: { startingScore: 501, doubleOut: false } };
 
   it("confirme tous les tours sauf le dernier ouvert", () => {
     const { events, winnerId } = buildLegacyEvents(
@@ -86,9 +86,9 @@ describe("buildLegacyEvents", () => {
       [10, 20],
     );
     expect(events.map((e) => e.type)).toEqual([
-      "throw_recorded",
-      "turn_confirmed",
-      "throw_recorded",
+      "throwRecorded",
+      "turnConfirmed",
+      "throwRecorded",
     ]);
     expect(events[0].payload).toMatchObject({ playerId: 10, throwIndex: 1 });
     expect(events[2].payload).toMatchObject({ playerId: 20, throwIndex: 1 });
@@ -105,7 +105,7 @@ describe("buildLegacyEvents", () => {
       },
       [10],
     );
-    expect(events.map((e) => e.type)).toEqual(["throw_recorded", "turn_confirmed"]);
+    expect(events.map((e) => e.type)).toEqual(["throwRecorded", "turnConfirmed"]);
   });
 
   it("confirme le dernier tour et désigne le gagnant si la partie est terminée", () => {
@@ -131,7 +131,7 @@ describe("buildLegacyEvents", () => {
       },
       [7],
     );
-    expect(events[events.length - 1].type).toBe("turn_confirmed");
+    expect(events[events.length - 1].type).toBe("turnConfirmed");
     expect(winnerId).toBe(7);
   });
 });

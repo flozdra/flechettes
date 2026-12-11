@@ -28,7 +28,7 @@ export function useGames() {
   ): Promise<number> {
     console.log("Creating double out game with config:", config);
     return db.games.add({
-      mode: config.startingScore === 501 ? "501" : "301",
+      mode: "doubleOut",
       playerIds,
       winnerId: null,
       createdAt: new Date(),
@@ -54,7 +54,7 @@ export function useGames() {
     config: HalveItGame["config"],
   ): Promise<number> {
     return db.games.add({
-      mode: "halve_it",
+      mode: "halveIt",
       playerIds,
       winnerId: null,
       createdAt: new Date(),

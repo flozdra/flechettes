@@ -9,11 +9,11 @@ class AppDatabase extends Dexie {
   constructor() {
     super("flechettes");
     // No statistics table: stats are computed from games + events.
-    // `*playerIds` is a multi-entry index: db.games.where("playerIds").equals(id)
+    // Only indexes that are queried: add one when a query needs it.
     this.version(1).stores({
       players: "++id, name, createdAt",
-      games: "++id, mode, createdAt, *playerIds",
-      events: "++id, gameId, type, [gameId+type]",
+      games: "++id, createdAt",
+      events: "++id, gameId",
     });
   }
 }

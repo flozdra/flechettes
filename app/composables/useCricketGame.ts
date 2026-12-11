@@ -48,28 +48,23 @@ function buildCricketTable(
   return table;
 }
 
-export function useCricketGame(gameId: number) {
-  const game = ref<CricketGame | null>(null);
+export function useCricketGame(game: CricketGame) {
+  const gameId = game.id;
   const state = ref<CricketGameState | null>(null);
   const liveStats = ref<Map<number, CricketGameStats>>(new Map());
   const loading = ref(true);
 
-  const subscription = liveQuery(async () => {
-    const g = await db.games.get(gameId);
-    if (!g || g.mode !== "cricket") return null;
-    const events = await db.events.where({ gameId }).sortBy("id");
-    return { game: g as CricketGame, events };
-  }).subscribe({
-    next(value) {
-      if (!value) {
-        game.value = null;
-        state.value = null;
-        liveStats.value = new Map();
-      } else {
-        game.value = value.game;
-        state.value = computeGameState(value.game, value.events) as CricketGameState;
-        liveStats.value = computeLiveStats(value.game, value.events) as Map<number, CricketGameStats>;
-      }
+  // The game itself never changes (players and config are fixed), so only
+  // its events need to be observed.
+  const subscription = liveQuery(() =>
+    db.events.where({ gameId }).sortBy("id"),
+  ).subscribe({
+    next(events) {
+      state.value = computeGameState(game, events) as CricketGameState;
+      liveStats.value = computeLiveStats(game, events) as Map<
+        number,
+        CricketGameStats
+      >;
       loading.value = false;
     },
   });
@@ -94,18 +89,18 @@ export function useCricketGame(gameId: number) {
   });
 
   const playerTables = computed<Map<number, CricketTable>>(() => {
-    if (!game.value || !state.value) return new Map();
+    if (!state.value) return new Map();
     const result = new Map<number, CricketTable>();
     for (const [playerId, hits] of state.value.hits) {
-      result.set(playerId, buildCricketTable(game.value.config.targets, hits));
+      result.set(playerId, buildCricketTable(game.config.targets, hits));
     }
     return result;
   });
 
   const highlights = computed<SectionId[]>(() => {
-    if (!game.value || !state.value) return [];
+    if (!state.value) return [];
     const currentHits = state.value.hits.get(state.value.currentPlayerId) ?? [];
-    return game.value.config.targets
+    return game.config.targets
       .filter((_, i) => (currentHits[i] ?? 0) < 3)
       .flatMap((t) => t.sectionIds);
   });
@@ -135,7 +130,6 @@ export function useCricketGame(gameId: number) {
 
   return {
     loading,
-    game,
     state,
     liveStats,
     currentThrows,

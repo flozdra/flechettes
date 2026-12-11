@@ -4,7 +4,7 @@ import type { DoubleOutGame, GameEvent, SectionId } from "~/core/types";
 
 const game501: DoubleOutGame = {
   id: 1,
-  mode: "501",
+  mode: "doubleOut",
   playerIds: [1, 2],
   winnerId: null,
   createdAt: new Date(),
@@ -22,7 +22,7 @@ function throwEvent(
   return {
     id: id as unknown as number,
     gameId: 1,
-    type: "throw_recorded",
+    type: "throwRecorded",
     createdAt: new Date(),
     payload: { playerId, sectionId, coordinates: coords, throwIndex },
   };
@@ -32,7 +32,7 @@ function confirmEvent(playerId: number, id = Math.random()): GameEvent {
   return {
     id: id as unknown as number,
     gameId: 1,
-    type: "turn_confirmed",
+    type: "turnConfirmed",
     createdAt: new Date(),
     payload: { playerId },
   };

@@ -10,7 +10,7 @@ async function seedGame(
   overrides: Partial<DoubleOutGame> = {},
 ): Promise<number> {
   return db.games.add({
-    mode: "501",
+    mode: "doubleOut",
     playerIds: [1, 2],
     winnerId: null,
     createdAt: new Date(),
@@ -27,7 +27,7 @@ async function addThrow(
 ) {
   await db.events.add({
     gameId,
-    type: "throw_recorded",
+    type: "throwRecorded",
     createdAt: new Date(),
     payload: { playerId, sectionId, coordinates: coords, throwIndex },
   });
@@ -36,7 +36,7 @@ async function addThrow(
 async function addConfirm(gameId: number, playerId: number) {
   await db.events.add({
     gameId,
-    type: "turn_confirmed",
+    type: "turnConfirmed",
     createdAt: new Date(),
     payload: { playerId },
   });
@@ -56,7 +56,7 @@ describe("confirmTurnCommand", () => {
 
       const events = await db.events.where({ gameId }).toArray();
       expect(events).toHaveLength(1);
-      expect(events[0].type).toBe("turn_confirmed");
+      expect(events[0].type).toBe("turnConfirmed");
       expect(events[0].payload).toMatchObject({ playerId: 1 });
     });
 

@@ -13,6 +13,12 @@ export type Player = {
 type CommonGame = {
   id: number;
   playerIds: number[];
+  /**
+   * Denormalized cache of the engine's `state.winnerId`, kept in sync by the
+   * confirm-turn and undo commands. It exists so lists (history, stats) don't
+   * replay every game. It can be stale on a game object held by a game screen:
+   * there, always read `state.winnerId`.
+   */
   winnerId: number | null;
   createdAt: Date;
   /** localStorage key of the v1/v2 app this game was migrated from. */
@@ -20,7 +26,7 @@ type CommonGame = {
 };
 
 export type DoubleOutGame = CommonGame & {
-  mode: "501" | "301";
+  mode: "doubleOut";
   config: {
     startingScore: number;
     doubleOut: boolean;
@@ -35,7 +41,7 @@ export type CricketGame = CommonGame & {
 };
 
 export type HalveItGame = CommonGame & {
-  mode: "halve_it";
+  mode: "halveIt";
   config: {
     targetSequence: { name: string; sectionIds: SectionId[] }[];
   };
@@ -50,7 +56,7 @@ type CommonEvent = {
 };
 
 export type ThrowRecordedEvent = CommonEvent & {
-  type: "throw_recorded";
+  type: "throwRecorded";
   payload: {
     playerId: number;
     sectionId: SectionId;
@@ -60,7 +66,7 @@ export type ThrowRecordedEvent = CommonEvent & {
 };
 
 export type TurnConfirmedEvent = CommonEvent & {
-  type: "turn_confirmed";
+  type: "turnConfirmed";
   payload: { playerId: number };
 };
 

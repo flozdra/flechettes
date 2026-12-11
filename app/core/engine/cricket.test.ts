@@ -25,7 +25,7 @@ function throw_(
   return {
     id: Math.random() as unknown as number,
     gameId: 1,
-    type: "throw_recorded",
+    type: "throwRecorded",
     createdAt: new Date(),
     payload: {
       playerId,
@@ -40,7 +40,7 @@ function confirm(playerId: number): GameEvent {
   return {
     id: Math.random() as unknown as number,
     gameId: 1,
-    type: "turn_confirmed",
+    type: "turnConfirmed",
     createdAt: new Date(),
     payload: { playerId },
   };

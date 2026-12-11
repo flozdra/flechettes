@@ -14,7 +14,7 @@ const { createDoubleOut, createCricket, createHalveIt } = useGames();
  * Form
  */
 const playerIds = ref<number[]>([]);
-const mode = ref<"double_out" | "cricket" | "halve_it">("double_out");
+const mode = ref<"doubleOut" | "cricket" | "halveIt">("doubleOut");
 
 const doubleOutConfig = ref<DoubleOutGame["config"]>({
   startingScore: 501,
@@ -37,24 +37,24 @@ async function createNewPlayer(player: string) {
 }
 
 async function createNewGame() {
-  if (mode.value === "double_out") {
+  if (mode.value === "doubleOut") {
     const id = await createDoubleOut(
       toRaw(playerIds.value),
       toRaw(doubleOutConfig.value),
     );
-    navigateTo(`/double-out-${id}`);
+    navigateTo(`/game/${id}`);
   } else if (mode.value === "cricket") {
     const id = await createCricket(
       toRaw(playerIds.value),
       toRaw(cricketConfig.value),
     );
-    navigateTo(`/cricket-${id}`);
-  } else if (mode.value === "halve_it") {
+    navigateTo(`/game/${id}`);
+  } else if (mode.value === "halveIt") {
     const id = await createHalveIt(
       toRaw(playerIds.value),
       toRaw(halveItConfig.value),
     );
-    navigateTo(`/halve-it-${id}`);
+    navigateTo(`/game/${id}`);
   }
 }
 </script>
@@ -95,8 +95,8 @@ async function createNewGame() {
             orientation="horizontal"
             :items="[
               { label: 'Cricket', value: 'cricket' },
-              { label: 'Double Out', value: 'double_out' },
-              { label: 'Halve It', value: 'halve_it' },
+              { label: 'Double Out', value: 'doubleOut' },
+              { label: 'Halve It', value: 'halveIt' },
             ]"
             size="lg"
           />
@@ -111,7 +111,7 @@ async function createNewGame() {
         </template> -->
 
         <!-- Double Out options -->
-        <template v-if="mode === 'double_out'">
+        <template v-if="mode === 'doubleOut'">
           <UFormField
             label="Atteignez exactement 0 points en partant de 501 ou 301."
           >

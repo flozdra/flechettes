@@ -66,11 +66,11 @@ A match between one or more **Players** under a specific **GameMode**. Stores mo
 Only the winner (`winnerId`) is persisted (it is derived from the EventLog and re-synced by commands). Games migrated from the v1/v2 localStorage app carry a `legacyKey` (the old localStorage key) so migration is idempotent. Final ranking (2nd, 3rd…) is computed on demand from the **EventLog** when viewing a finished game — never stored.
 
 ## GameMode
-One of: `"501"`, `"301"`, `"cricket"`, `"halve_it"`. A training mode is planned but not yet defined — it will likely use `ThrowRecorded` events without `TurnConfirmed`, making `turnNumber` irrelevant.
+One of: `"doubleOut"`, `"cricket"`, `"halveIt"`. A training mode is planned but not yet defined — it will likely use `ThrowRecorded` events without `TurnConfirmed`, making `turnNumber` irrelevant.
 
 ## Config (per GameMode)
 Mode-specific parameters stored on the **Game** at creation time:
-- **DoubleOut** (`"501"` / `"301"`): `startingScore: 501 | 301`, `doubleOut: boolean`
+- **DoubleOut** (`"doubleOut"`): `startingScore: 501 | 301`, `doubleOut: boolean`
 - **Cricket** (`"cricket"` = "first to close"): `targets: { name: string; sectionIds: SectionId[] }[]` — set of targets to close. The array order is display-only (scoreboard ordering); it has no effect on game logic. Win condition: first player to close all targets wins, regardless of score. A future "cricket with score" variant will be a distinct `GameMode` with its own name — not a config flag on `"cricket"`.
 - **HalveIt**: `targetSequence: { name: string; sectionIds: SectionId[] }[]` — ordered sequence of round targets. Currently a fixed standard sequence, but stored in `config` to support future customization (presets, random, custom) without schema changes.
 

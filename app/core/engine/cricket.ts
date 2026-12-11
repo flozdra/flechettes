@@ -31,12 +31,12 @@ export function computeGameState(
     if (isFinished) break;
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
 
-    if (event.type === "throw_recorded") {
+    if (event.type === "throwRecorded") {
       const { sectionId, coordinates, throwIndex } = event.payload;
       currentThrows.push({ sectionId, coordinates, throwIndex });
       applyThrow(hits.get(currentPlayerId)!, targets, sectionId);
     } else {
-      // turn_confirmed
+      // turnConfirmed
       turnHistory.push({
         playerId: currentPlayerId,
         throws: [...currentThrows],
@@ -106,11 +106,11 @@ export function computeLiveStats(
   for (const event of events) {
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
 
-    if (event.type === "throw_recorded") {
+    if (event.type === "throwRecorded") {
       const { sectionId, coordinates, throwIndex } = event.payload;
       currentThrows.push({ sectionId, coordinates, throwIndex });
     } else {
-      // turn_confirmed — commit
+      // turnConfirmed — commit
       const playerHits = runningHits.get(currentPlayerId)!;
       const playerStats = stats.get(currentPlayerId)!;
       const prevClosed = playerHits.filter((h) => h >= 3).length;

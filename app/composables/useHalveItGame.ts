@@ -14,28 +14,23 @@ import type {
   ThrowCoordinates,
 } from "~/core/types";
 
-export function useHalveItGame(gameId: number) {
-  const game = ref<HalveItGame | null>(null);
+export function useHalveItGame(game: HalveItGame) {
+  const gameId = game.id;
   const state = ref<HalveItGameState | null>(null);
   const liveStats = ref<Map<number, HalveItGameStats>>(new Map());
   const loading = ref(true);
 
-  const subscription = liveQuery(async () => {
-    const g = await db.games.get(gameId);
-    if (!g || g.mode !== "halve_it") return null;
-    const events = await db.events.where({ gameId }).sortBy("id");
-    return { game: g as HalveItGame, events };
-  }).subscribe({
-    next(value) {
-      if (!value) {
-        game.value = null;
-        state.value = null;
-        liveStats.value = new Map();
-      } else {
-        game.value = value.game;
-        state.value = computeGameState(value.game, value.events) as HalveItGameState;
-        liveStats.value = computeLiveStats(value.game, value.events) as Map<number, HalveItGameStats>;
-      }
+  // The game itself never changes (players and config are fixed), so only
+  // its events need to be observed.
+  const subscription = liveQuery(() =>
+    db.events.where({ gameId }).sortBy("id"),
+  ).subscribe({
+    next(events) {
+      state.value = computeGameState(game, events) as HalveItGameState;
+      liveStats.value = computeLiveStats(game, events) as Map<
+        number,
+        HalveItGameStats
+      >;
       loading.value = false;
     },
   });
@@ -60,17 +55,17 @@ export function useHalveItGame(gameId: number) {
   });
 
   const currentRoundName = computed<string>(() => {
-    if (!game.value || !state.value) return "";
+    if (!state.value) return "";
     return (
-      game.value.config.targetSequence[state.value.currentRoundIndex]?.name ??
+      game.config.targetSequence[state.value.currentRoundIndex]?.name ??
       ""
     );
   });
 
   const roundHighlights = computed<SectionId[]>(() => {
-    if (!game.value || !state.value) return [];
+    if (!state.value) return [];
     return (
-      game.value.config.targetSequence[state.value.currentRoundIndex]
+      game.config.targetSequence[state.value.currentRoundIndex]
         ?.sectionIds ?? []
     );
   });
@@ -100,7 +95,6 @@ export function useHalveItGame(gameId: number) {
 
   return {
     loading,
-    game,
     state,
     liveStats,
     currentThrows,

@@ -19,7 +19,7 @@ export async function recordThrowCommand(
 
     await db.events.add({
       gameId,
-      type: "throw_recorded",
+      type: "throwRecorded",
       createdAt: new Date(),
       payload: {
         playerId: state.currentPlayerId,

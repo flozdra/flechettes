@@ -16,13 +16,7 @@ function confirmDeleteGame(gameId: number) {
 }
 
 function navigateToGame(game: Game) {
-  if (game.mode === "501" || game.mode === "301") {
-    navigateTo(`/double-out-${game.id}`);
-  } else if (game.mode === "halve_it") {
-    navigateTo(`/halve-it-${game.id}`);
-  } else if (game.mode === "cricket") {
-    navigateTo(`/cricket-${game.id}`);
-  }
+  navigateTo(`/game/${game.id}`);
 }
 
 /**
@@ -55,16 +49,16 @@ const rows = computed(() => {
       >
         <template #state-cell="{ row }">
           <UBadge
-            v-if="row.original.mode === '501' || row.original.mode === '301'"
-            :color="row.original.mode === '301' ? 'primary' : 'warning'"
+            v-if="row.original.mode === 'doubleOut'"
+            :color="row.original.config.startingScore === 301 ? 'primary' : 'warning'"
           >
-            Double Out · {{ row.original.mode }}
+            Double Out · {{ row.original.config.startingScore }}
           </UBadge>
           <UBadge v-else-if="row.original.mode === 'cricket'" color="info">
             Cricket
           </UBadge>
           <UBadge
-            v-else-if="row.original.mode === 'halve_it'"
+            v-else-if="row.original.mode === 'halveIt'"
             color="neutral"
             size="md"
           >

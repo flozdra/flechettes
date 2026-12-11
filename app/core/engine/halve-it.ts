@@ -30,11 +30,11 @@ export function computeGameState(
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
     const roundIndex = Math.floor(turnIndex / playerIds.length);
 
-    if (event.type === "throw_recorded") {
+    if (event.type === "throwRecorded") {
       const { sectionId, coordinates, throwIndex } = event.payload;
       currentThrows.push({ sectionId, coordinates, throwIndex });
     } else {
-      // turn_confirmed
+      // turnConfirmed
       const target = targetSequence[roundIndex];
       const scored = currentThrows
         .filter((t) => (target.sectionIds as string[]).includes(t.sectionId))
@@ -119,11 +119,11 @@ export function computeLiveStats(
 
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
 
-    if (event.type === "throw_recorded") {
+    if (event.type === "throwRecorded") {
       const { sectionId, coordinates, throwIndex } = event.payload;
       currentThrows.push({ sectionId, coordinates, throwIndex });
     } else {
-      // turn_confirmed — commit stats for this turn
+      // turnConfirmed — commit stats for this turn
       const target = targetSequence[roundIndex];
       const hitThrows = currentThrows.filter((t) =>
         (target.sectionIds as string[]).includes(t.sectionId),

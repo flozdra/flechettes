@@ -104,7 +104,7 @@ export function parseLegacyGame(legacyKey: string, raw: unknown): ParseResult {
     const startingScore = (g.initialScore ?? g.score) as 301 | 501 | undefined; // v1 used `score`
     if (startingScore !== 301 && startingScore !== 501)
       return fail("score de départ inconnu");
-    mode = startingScore === 501 ? "501" : "301";
+    mode = "doubleOut";
     config = {
       startingScore,
       doubleOut: isV1 ? false : Boolean(g.endWithDouble),
@@ -113,7 +113,7 @@ export function parseLegacyGame(legacyKey: string, raw: unknown): ParseResult {
     mode = "cricket";
     config = { targets: structuredClone(DEFAULT_CRICKET_TARGETS) };
   } else if (legacyKey.startsWith("halve-it-")) {
-    mode = "halve_it";
+    mode = "halveIt";
     config = { targetSequence: structuredClone(DEFAULT_HALVE_IT_SEQUENCE) };
   } else {
     return fail("type de partie inconnu");
@@ -154,7 +154,7 @@ export function buildLegacyEvents(
     const playerId = playerIdOf(i);
     throws.forEach((t, j) =>
       events.push({
-        type: "throw_recorded",
+        type: "throwRecorded",
         createdAt: now,
         payload: {
           playerId,
@@ -166,7 +166,7 @@ export function buildLegacyEvents(
     );
     if (i < last) {
       events.push({
-        type: "turn_confirmed",
+        type: "turnConfirmed",
         createdAt: now,
         payload: { playerId },
       });
@@ -178,7 +178,7 @@ export function buildLegacyEvents(
     const withConfirm: EventDraft[] = [
       ...events,
       {
-        type: "turn_confirmed",
+        type: "turnConfirmed",
         createdAt: now,
         payload: { playerId: playerIdOf(last) },
       },

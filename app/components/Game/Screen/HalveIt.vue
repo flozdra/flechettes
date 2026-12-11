@@ -1,16 +1,15 @@
 <script setup lang="ts">
+import type { HalveItGame } from "~/core/types";
 import { useBreakpoints } from "@vueuse/core";
 import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from "reka-ui";
 
-const route = useRoute();
 const settings = useSettings();
 const { getPlayerName } = usePlayers();
 
-const gameId = Number.parseInt(route.params.id as string);
+const { game } = defineProps<{ game: HalveItGame }>();
 
 const {
   loading,
-  game,
   state,
   liveStats,
   isCurrentTurnOver,
@@ -23,7 +22,7 @@ const {
   confirmTurn,
   undo,
   revenge,
-} = useHalveItGame(gameId);
+} = useHalveItGame(game);
 
 defineShortcuts({
   enter: () => confirmTurn(),
@@ -33,13 +32,13 @@ defineShortcuts({
 const { desktop } = useBreakpoints({ desktop: 1024 });
 
 const playerNames = computed(() =>
-  game.value?.playerIds.map((id) => getPlayerName(id)) ?? [],
+  game.playerIds.map((id) => getPlayerName(id)),
 );
 </script>
 
 <template>
   <div v-if="loading" class="p-12 text-center">Loading…</div>
-  <div v-else-if="game && state">
+  <div v-else-if="state">
     <div v-if="desktop">
       <SplitterGroup auto-save-id="halve-it-layout" direction="horizontal">
         <SplitterPanel

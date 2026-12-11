@@ -12,7 +12,7 @@ export async function confirmTurnCommand(gameId: number): Promise<void> {
 
     await db.events.add({
       gameId,
-      type: "turn_confirmed",
+      type: "turnConfirmed",
       createdAt: new Date(),
       payload: { playerId: state.currentPlayerId },
     });

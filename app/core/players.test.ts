@@ -2,7 +2,6 @@ import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "~/core/db";
 import { archivePlayer, findOrCreatePlayer, restorePlayer } from "./players";
-import type { DoubleOutGame } from "~/core/types";
 
 beforeEach(async () => {
   await db.players.clear();
@@ -43,24 +42,5 @@ describe("archivePlayer / restorePlayer", () => {
     await archivePlayer(id);
     await restorePlayer(id);
     expect((await db.players.get(id))!.archivedAt).toBeUndefined();
-  });
-});
-
-describe("index games.playerIds", () => {
-  it("retrouve les parties d'un joueur", async () => {
-    const game = (playerIds: number[]) =>
-      ({
-        mode: "501",
-        playerIds,
-        winnerId: null,
-        createdAt: new Date(),
-        config: { startingScore: 501, doubleOut: true },
-      }) as Omit<DoubleOutGame, "id">;
-    await db.games.add(game([1, 2]));
-    await db.games.add(game([2, 3]));
-
-    expect(await db.games.where("playerIds").equals(2).count()).toBe(2);
-    expect(await db.games.where("playerIds").equals(1).count()).toBe(1);
-    expect(await db.games.where("playerIds").equals(9).count()).toBe(0);
   });
 });

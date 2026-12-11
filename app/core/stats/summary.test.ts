@@ -5,7 +5,7 @@ import type { Game } from "~/core/types";
 function game(overrides: Partial<Game>): Game {
   return {
     id: 1,
-    mode: "501",
+    mode: "doubleOut",
     playerIds: [1, 2],
     winnerId: null,
     createdAt: new Date(),
