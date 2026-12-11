@@ -13,10 +13,10 @@ A specific scoreable zone on the dartboard. Composed of:
 - `color: Colors` — display color
 - `score: number` — point value
 
-Defined as the `Section` type in `app/core/types.ts`. The lookup record of all sections is `Sections` in `app/core/sections.ts`.
+Defined as the `Section` type in `app/core/types/board.ts`. The lookup record of all sections is `Sections` in `app/core/sections.ts`.
 
 ## SectionId
-The canonical string identifier for a **Section**: `S1`–`S20`, `D1`–`D20`, `T1`–`T20`, `SB`, `DB`, `OUT`. Defined in `app/core/types.ts`.
+The canonical string identifier for a **Section**: `S1`–`S20`, `D1`–`D20`, `T1`–`T20`, `SB`, `DB`, `OUT`. Defined in `app/core/types/board.ts`.
 
 
 ## GameEvent
