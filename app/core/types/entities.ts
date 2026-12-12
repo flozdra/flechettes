@@ -58,16 +58,15 @@ type CommonEvent = {
 export type ThrowRecordedEvent = CommonEvent & {
   type: "throwRecorded";
   payload: {
-    playerId: number;
     sectionId: SectionId;
     coordinates: ThrowCoordinates;
-    throwIndex: 1 | 2 | 3;
   };
 };
 
 export type TurnConfirmedEvent = CommonEvent & {
   type: "turnConfirmed";
-  payload: { playerId: number };
+  /** Always absent. Declared so both event kinds share the key (Dexie's insert type is not distributive). */
+  payload?: undefined;
 };
 
 export type GameEvent = ThrowRecordedEvent | TurnConfirmedEvent;

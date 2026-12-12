@@ -22,8 +22,8 @@ The canonical string identifier for a **Section**: `S1`–`S20`, `D1`–`D20`, `
 ## GameEvent
 The atomic unit of the **EventLog**. All in-game actions are recorded as immutable, ordered events. Two event types exist:
 
-- `ThrowRecorded { playerId, sectionId, coordinates, throwIndex }` — records one dart
-- `TurnConfirmed { playerId }` — closes a turn (zero throws = **Pass**)
+- `ThrowRecorded { sectionId, coordinates }` — records one dart
+- `TurnConfirmed` — closes a turn (zero throws = **Pass**)
 
 There is no `TurnStarted` event. The current turn, current player, and turn number are always derived from the event sequence by the engine.
 
@@ -57,7 +57,7 @@ A Turn is a derived concept — there is no Turn row in the database. Its state 
 Turn #1 begins implicitly when the **Game** row is created — there is no `TurnStarted` event. All turn boundaries are derived by the engine by counting `TurnConfirmed` events.
 
 ## DartThrow
-One dart thrown at the board, recorded as a `ThrowRecorded` **GameEvent**. Carries: `playerId`, `sectionId`, `coordinates`, `throwIndex` (1–2–3 within the turn). No `turnId` — the turn is derived from the event sequence.
+One dart thrown at the board, recorded as a `ThrowRecorded` **GameEvent**. Carries only `sectionId` and `coordinates`: the player and the position within the turn (1–2–3) are derived by the engine from the event sequence and the game's `playerIds` order. No `playerId`, `throwIndex` or `turnId` in events, so the log cannot contradict the turn order.
 
 
 ## Game
@@ -77,7 +77,7 @@ Mode-specific parameters stored on the **Game** at creation time:
 ## Player
 A named participant. Exists independently of any **Game**. Games reference players by `playerIds: number[]`; the array order defines the turn rotation.
 
-Players are never deleted: they are **archived** (`archivedAt`), which hides them from the choice of players for a new game while past games keep resolving their name. Creating a player whose name matches an archived one restores it instead of creating a duplicate. `games.playerIds` has a multi-entry index (`db.games.where("playerIds").equals(playerId)`) to find the games of a player.
+Players are never deleted: they are **archived** (`archivedAt`), which hides them from the choice of players for a new game while past games keep resolving their name. Creating a player whose name matches an archived one restores it instead of creating a duplicate.
 
 ## GameState
 The **Projection** of the current state of a **Game**. Always derived from the **EventLog** by the appropriate engine, never stored. Exposes two action-gate flags consumed by **Commands**:

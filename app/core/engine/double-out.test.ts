@@ -24,7 +24,7 @@ function throwEvent(
     gameId: 1,
     type: "throwRecorded",
     createdAt: new Date(),
-    payload: { playerId, sectionId, coordinates: coords, throwIndex },
+    payload: { sectionId, coordinates: coords },
   };
 }
 
@@ -34,7 +34,6 @@ function confirmEvent(playerId: number, id = Math.random()): GameEvent {
     gameId: 1,
     type: "turnConfirmed",
     createdAt: new Date(),
-    payload: { playerId },
   };
 }
 

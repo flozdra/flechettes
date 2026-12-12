@@ -15,18 +15,11 @@ export async function recordThrowCommand(
 
     if (!state.canRecordThrow) return;
 
-    const throwIndex = (state.currentTurn.throws.length + 1) as 1 | 2 | 3;
-
     await db.events.add({
       gameId,
       type: "throwRecorded",
       createdAt: new Date(),
-      payload: {
-        playerId: state.currentPlayerId,
-        sectionId,
-        coordinates,
-        throwIndex,
-      },
+      payload: { sectionId, coordinates },
     });
   });
 }

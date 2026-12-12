@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { NewGame } from "~/composables/useGames";
 import type { CricketGame, DoubleOutGame, HalveItGame } from "~/core/types";
 import {
   DEFAULT_CRICKET_TARGETS,
@@ -8,7 +9,7 @@ import {
 const { loading, activePlayers, addPlayer } = usePlayers();
 const search = ref("");
 
-const { createDoubleOut, createCricket, createHalveIt } = useGames();
+const { createGame } = useGames();
 
 /**
  * Form
@@ -36,26 +37,19 @@ async function createNewPlayer(player: string) {
   search.value = "";
 }
 
+const configs = {
+  doubleOut: doubleOutConfig,
+  cricket: cricketConfig,
+  halveIt: halveItConfig,
+};
+
 async function createNewGame() {
-  if (mode.value === "doubleOut") {
-    const id = await createDoubleOut(
-      toRaw(playerIds.value),
-      toRaw(doubleOutConfig.value),
-    );
-    navigateTo(`/game/${id}`);
-  } else if (mode.value === "cricket") {
-    const id = await createCricket(
-      toRaw(playerIds.value),
-      toRaw(cricketConfig.value),
-    );
-    navigateTo(`/game/${id}`);
-  } else if (mode.value === "halveIt") {
-    const id = await createHalveIt(
-      toRaw(playerIds.value),
-      toRaw(halveItConfig.value),
-    );
-    navigateTo(`/game/${id}`);
-  }
+  const id = await createGame({
+    mode: mode.value,
+    playerIds: toRaw(playerIds.value),
+    config: toRaw(configs[mode.value].value),
+  } as NewGame);
+  navigateTo(`/game/${id}`);
 }
 </script>
 

@@ -1,11 +1,16 @@
 import { liveQuery } from "dexie";
 import { db } from "~/core/db";
-import type {
-  CricketGame,
-  DoubleOutGame,
+import type { Game } from "~/core/types";
+
+type DistributiveOmit<T, K extends keyof T> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
+/** A game to create: its mode, players and config. The rest is filled in. */
+export type NewGame = DistributiveOmit<
   Game,
-  HalveItGame,
-} from "~/core/types";
+  "id" | "winnerId" | "createdAt" | "legacyKey"
+>;
 
 export function useGames() {
   const games = ref<Game[]>([]);
@@ -22,44 +27,13 @@ export function useGames() {
 
   onUnmounted(() => subscription.unsubscribe());
 
-  async function createDoubleOut(
-    playerIds: number[],
-    config: DoubleOutGame["config"],
-  ): Promise<number> {
-    console.log("Creating double out game with config:", config);
+  async function createGame(newGame: NewGame): Promise<number> {
     return db.games.add({
-      mode: "doubleOut",
-      playerIds,
+      ...newGame,
+      config: structuredClone(newGame.config),
       winnerId: null,
       createdAt: new Date(),
-      config: structuredClone(config),
-    } as Omit<DoubleOutGame, "id">);
-  }
-
-  async function createCricket(
-    playerIds: number[],
-    config: CricketGame["config"],
-  ): Promise<number> {
-    return db.games.add({
-      mode: "cricket",
-      playerIds,
-      winnerId: null,
-      createdAt: new Date(),
-      config: structuredClone(config),
-    } as Omit<CricketGame, "id">);
-  }
-
-  async function createHalveIt(
-    playerIds: number[],
-    config: HalveItGame["config"],
-  ): Promise<number> {
-    return db.games.add({
-      mode: "halveIt",
-      playerIds,
-      winnerId: null,
-      createdAt: new Date(),
-      config: structuredClone(config),
-    } as Omit<HalveItGame, "id">);
+    } as Omit<Game, "id">);
   }
 
   async function deleteGame(id: number): Promise<void> {
@@ -72,9 +46,7 @@ export function useGames() {
   return {
     loading,
     games,
-    createDoubleOut,
-    createCricket,
-    createHalveIt,
+    createGame,
     deleteGame,
   };
 }

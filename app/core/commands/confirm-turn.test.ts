@@ -23,22 +23,13 @@ async function addThrow(
   gameId: number,
   playerId: number,
   sectionId: SectionId,
-  throwIndex: 1 | 2 | 3,
+  _throwIndex: 1 | 2 | 3,
 ) {
   await db.events.add({
     gameId,
     type: "throwRecorded",
     createdAt: new Date(),
-    payload: { playerId, sectionId, coordinates: coords, throwIndex },
-  });
-}
-
-async function addConfirm(gameId: number, playerId: number) {
-  await db.events.add({
-    gameId,
-    type: "turnConfirmed",
-    createdAt: new Date(),
-    payload: { playerId },
+    payload: { sectionId, coordinates: coords },
   });
 }
 
@@ -57,17 +48,6 @@ describe("confirmTurnCommand", () => {
       const events = await db.events.where({ gameId }).toArray();
       expect(events).toHaveLength(1);
       expect(events[0].type).toBe("turnConfirmed");
-      expect(events[0].payload).toMatchObject({ playerId: 1 });
-    });
-
-    it("le playerId est le joueur 2 après un premier tour confirmé", async () => {
-      const gameId = await seedGame({ playerIds: [1, 2] });
-      await addConfirm(gameId, 1);
-
-      await confirmTurnCommand(gameId);
-
-      const events = await db.events.where({ gameId }).sortBy("id");
-      expect(events[1].payload).toMatchObject({ playerId: 2 });
     });
   });
 

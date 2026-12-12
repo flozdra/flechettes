@@ -1,4 +1,4 @@
-// Per-game statistics computed by the engines from the event log. Never stored.
+// Per-game statistics derived from the engine state. Never stored.
 
 export type DoubleOutGameStats = {
   totalDartsThrown: number;

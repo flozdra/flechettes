@@ -26,22 +26,21 @@ async function addThrow(
   gameId: number,
   playerId: number,
   sectionId: SectionId,
-  throwIndex: 1 | 2 | 3,
+  _throwIndex: 1 | 2 | 3,
 ) {
   return db.events.add({
     gameId,
     type: "throwRecorded",
     createdAt: new Date(),
-    payload: { playerId, sectionId, coordinates: coords, throwIndex },
+    payload: { sectionId, coordinates: coords },
   });
 }
 
-async function addConfirm(gameId: number, playerId: number) {
+async function addConfirm(gameId: number, _playerId: number) {
   return db.events.add({
     gameId,
     type: "turnConfirmed",
     createdAt: new Date(),
-    payload: { playerId },
   });
 }
 

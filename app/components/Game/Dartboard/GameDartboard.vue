@@ -78,7 +78,6 @@ function drawHitMarker(hit: ThrowInTurn) {
   `);
   hitMarker.setAttribute("width", "7");
   hitMarker.setAttribute("height", "7");
-  hitMarker.setAttribute("id", "hit-marker-" + hit.throwIndex);
   hitMarker.setAttribute("class", "hit-marker");
   hitMarker.setAttribute("pointer-events", "none");
   hitMarker.setAttribute(

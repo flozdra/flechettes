@@ -1,18 +1,5 @@
-import { liveQuery } from "dexie";
-import { db } from "~/core/db";
-import { computeGameState, computeLiveStats } from "~/core/engine";
-import { recordThrowCommand } from "~/core/commands/record-throw";
-import { confirmTurnCommand } from "~/core/commands/confirm-turn";
-import { undoCommand } from "~/core/commands/undo";
-import type {
-  CricketGame,
-  CricketGameState,
-  CricketGameStats,
-  Section,
-  ThrowInTurn,
-  SectionId,
-  ThrowCoordinates,
-} from "~/core/types";
+import * as engine from "~/core/engine/cricket";
+import type { CricketGame, SectionId } from "~/core/types";
 
 // prettier-ignore
 const CricketNumbersList = ["15", "16", "17", "18", "19", "20", "bull"] as const;
@@ -49,54 +36,24 @@ function buildCricketTable(
 }
 
 export function useCricketGame(game: CricketGame) {
-  const gameId = game.id;
-  const state = ref<CricketGameState | null>(null);
-  const liveStats = ref<Map<number, CricketGameStats>>(new Map());
-  const loading = ref(true);
+  const session = useGameSession(game, engine);
+  const { state } = session;
 
-  // The game itself never changes (players and config are fixed), so only
-  // its events need to be observed.
-  const subscription = liveQuery(() =>
-    db.events.where({ gameId }).sortBy("id"),
-  ).subscribe({
-    next(events) {
-      state.value = computeGameState(game, events) as CricketGameState;
-      liveStats.value = computeLiveStats(game, events) as Map<
-        number,
-        CricketGameStats
-      >;
-      loading.value = false;
-    },
-  });
-
-  onUnmounted(() => subscription.unsubscribe());
-
-  const currentThrows = computed<ThrowInTurn[]>(
-    () => state.value?.currentTurn.throws ?? [],
+  const isCurrentTurnOver = computed(
+    () => !!state.value && !state.value.canRecordThrow && !state.value.isFinished,
   );
 
-  const isCurrentTurnOver = computed<boolean>(() => {
-    if (!state.value) return false;
-    return !state.value.canRecordThrow && !state.value.isFinished;
-  });
-
-  const canUndo = computed<boolean>(() => {
-    if (!state.value) return false;
-    return (
-      state.value.currentTurn.throws.length > 0 ||
-      state.value.turnHistory.length > 0
+  const playerTables = computed<Map<number, CricketTable>>(() => {
+    const hitsByPlayer = state.value?.hits ?? new Map<number, number[]>();
+    return new Map(
+      [...hitsByPlayer].map(([playerId, hits]) => [
+        playerId,
+        buildCricketTable(game.config.targets, hits),
+      ]),
     );
   });
 
-  const playerTables = computed<Map<number, CricketTable>>(() => {
-    if (!state.value) return new Map();
-    const result = new Map<number, CricketTable>();
-    for (const [playerId, hits] of state.value.hits) {
-      result.set(playerId, buildCricketTable(game.config.targets, hits));
-    }
-    return result;
-  });
-
+  // Targets the current player has not closed yet.
   const highlights = computed<SectionId[]>(() => {
     if (!state.value) return [];
     const currentHits = state.value.hits.get(state.value.currentPlayerId) ?? [];
@@ -105,42 +62,5 @@ export function useCricketGame(game: CricketGame) {
       .flatMap((t) => t.sectionIds);
   });
 
-  const throwStack = computed<ThrowInTurn[][]>(
-    () => state.value?.turnHistory.map((turn) => turn.throws) ?? [],
-  );
-
-  async function recordThrow(
-    section: Section,
-    coordinates: ThrowCoordinates,
-  ): Promise<void> {
-    await recordThrowCommand(gameId, section.id, coordinates);
-  }
-
-  async function confirmTurn(): Promise<void> {
-    await confirmTurnCommand(gameId);
-  }
-
-  async function undo(): Promise<void> {
-    await undoCommand(gameId);
-  }
-
-  function revenge(): void {
-    // TODO: créer une revanche avec les mêmes joueurs
-  }
-
-  return {
-    loading,
-    state,
-    liveStats,
-    currentThrows,
-    isCurrentTurnOver,
-    canUndo,
-    playerTables,
-    highlights,
-    throwStack,
-    recordThrow,
-    confirmTurn,
-    undo,
-    revenge,
-  };
+  return { ...session, isCurrentTurnOver, playerTables, highlights };
 }

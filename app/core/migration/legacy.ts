@@ -143,32 +143,23 @@ export function buildLegacyEvents(
   draft: LegacyGameDraft,
   playerIds: number[],
 ): { events: EventDraft[]; winnerId: number | null } {
-  const playerIdOf = (turnIndex: number) =>
-    playerIds[turnIndex % playerIds.length];
   const turns = draft.turns.length > 0 ? draft.turns : [[]];
   const last = turns.length - 1;
   const now = new Date();
 
   const events: EventDraft[] = [];
   turns.forEach((throws, i) => {
-    const playerId = playerIdOf(i);
-    throws.forEach((t, j) =>
+    throws.forEach((t) =>
       events.push({
         type: "throwRecorded",
         createdAt: now,
-        payload: {
-          playerId,
-          sectionId: t.sectionId,
-          coordinates: t.coordinates,
-          throwIndex: (j + 1) as 1 | 2 | 3,
-        },
+        payload: { sectionId: t.sectionId, coordinates: t.coordinates },
       }),
     );
     if (i < last) {
       events.push({
         type: "turnConfirmed",
         createdAt: now,
-        payload: { playerId },
       });
     }
   });
@@ -180,7 +171,6 @@ export function buildLegacyEvents(
       {
         type: "turnConfirmed",
         createdAt: now,
-        payload: { playerId: playerIdOf(last) },
       },
     ];
     const finished = computeGameState(

@@ -37,3 +37,11 @@ export const Sections: Record<SectionId, Section> = {
   SB: { id: "SB", color: Colors.Green, score: 25 },
   DB: { id: "DB", color: Colors.Red, score: 50 },
 };
+
+/** How many hits a dart on this section counts for in Cricket (bull: single 1, double 2). */
+export function multiplierOf(sectionId: SectionId): number {
+  if (sectionId === "OUT") return 0;
+  if (sectionId === "SB") return 1;
+  if (sectionId === "DB") return 2;
+  return sectionId[0] === "T" ? 3 : sectionId[0] === "D" ? 2 : 1;
+}

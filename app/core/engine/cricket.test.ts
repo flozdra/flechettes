@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { computeGameState, computeLiveStats } from "./cricket";
+import { computeGameState, computeLiveStats as statsFromState } from "./cricket";
 import type { CricketGame, GameEvent, SectionId } from "~/core/types";
+
+const computeLiveStats = (game: Parameters<typeof statsFromState>[0], events: GameEvent[]) =>
+  statsFromState(game, computeGameState(game, events) as never);
+
 
 const game: CricketGame = {
   id: 1,
@@ -20,29 +24,23 @@ const game: CricketGame = {
 function throw_(
   playerId: number,
   sectionId: SectionId,
-  throwIndex: 1 | 2 | 3,
+  _throwIndex: 1 | 2 | 3,
 ): GameEvent {
   return {
     id: Math.random() as unknown as number,
     gameId: 1,
     type: "throwRecorded",
     createdAt: new Date(),
-    payload: {
-      playerId,
-      sectionId,
-      coordinates: { x: 0, y: 0 },
-      throwIndex,
-    },
+    payload: { sectionId, coordinates: { x: 0, y: 0 } },
   };
 }
 
-function confirm(playerId: number): GameEvent {
+function confirm(_playerId: number): GameEvent {
   return {
     id: Math.random() as unknown as number,
     gameId: 1,
     type: "turnConfirmed",
     createdAt: new Date(),
-    payload: { playerId },
   };
 }
 

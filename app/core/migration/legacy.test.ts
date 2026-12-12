@@ -90,8 +90,6 @@ describe("buildLegacyEvents", () => {
       "turnConfirmed",
       "throwRecorded",
     ]);
-    expect(events[0].payload).toMatchObject({ playerId: 10, throwIndex: 1 });
-    expect(events[2].payload).toMatchObject({ playerId: 20, throwIndex: 1 });
     expect(winnerId).toBeNull();
   });
 

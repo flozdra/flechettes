@@ -1,11 +1,12 @@
+import { multiplierOf } from "~/core/sections";
 import type {
   CricketGame,
   CricketGameState,
   CricketGameStats,
+  CricketTurnHistoryEntry,
   GameEvent,
   SectionId,
   ThrowInTurn,
-  TurnHistoryEntry,
 } from "~/core/types";
 
 export function computeGameState(
@@ -24,25 +25,38 @@ export function computeGameState(
   let turnIndex = 0;
   let isFinished = false;
   let winnerId: number | null = null;
-  const turnHistory: TurnHistoryEntry[] = [];
+  const turnHistory: CricketTurnHistoryEntry[] = [];
   const currentThrows: ThrowInTurn[] = [];
+  let turnEffectiveHits = 0;
+  let turnTargetsClosed = 0;
 
   for (const event of events) {
     if (isFinished) break;
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
 
     if (event.type === "throwRecorded") {
-      const { sectionId, coordinates, throwIndex } = event.payload;
-      currentThrows.push({ sectionId, coordinates, throwIndex });
-      applyThrow(hits.get(currentPlayerId)!, targets, sectionId);
+      const { sectionId } = event.payload;
+      currentThrows.push(event.payload);
+      const playerHits = hits.get(currentPlayerId)!;
+      const targetIdx = targetIndexOf(targets, sectionId);
+      const wasOpen = targetIdx !== -1 && playerHits[targetIdx] < 3;
+      applyThrow(playerHits, targets, sectionId);
+      if (wasOpen) {
+        turnEffectiveHits += 1;
+        if (playerHits[targetIdx] >= 3) turnTargetsClosed += 1;
+      }
     } else {
       // turnConfirmed
       turnHistory.push({
         playerId: currentPlayerId,
         throws: [...currentThrows],
         isBust: false,
+        effectiveHits: turnEffectiveHits,
+        targetsClosed: turnTargetsClosed,
       });
       currentThrows.length = 0;
+      turnEffectiveHits = 0;
+      turnTargetsClosed = 0;
       turnIndex++;
 
       if (allClosed(hits.get(currentPlayerId)!)) {
@@ -85,58 +99,32 @@ export function computeGameState(
 
 export function computeLiveStats(
   game: CricketGame,
-  events: GameEvent[],
+  state: CricketGameState,
 ): Map<number, CricketGameStats> {
-  const {
-    playerIds,
-    config: { targets },
-  } = game;
-
   const stats = new Map<number, CricketGameStats>(
-    playerIds.map((id) => [id, { totalTargetsClosed: 0, totalHits: 0, totalTurnsPlayed: 0 }]),
+    game.playerIds.map((id) => [
+      id,
+      { totalTargetsClosed: 0, totalHits: 0, totalTurnsPlayed: 0 },
+    ]),
   );
 
-  const runningHits = new Map<number, number[]>(
-    playerIds.map((id) => [id, targets.map(() => 0)]),
-  );
-
-  let turnIndex = 0;
-  const currentThrows: ThrowInTurn[] = [];
-
-  for (const event of events) {
-    const currentPlayerId = playerIds[turnIndex % playerIds.length];
-
-    if (event.type === "throwRecorded") {
-      const { sectionId, coordinates, throwIndex } = event.payload;
-      currentThrows.push({ sectionId, coordinates, throwIndex });
-    } else {
-      // turnConfirmed — commit
-      const playerHits = runningHits.get(currentPlayerId)!;
-      const playerStats = stats.get(currentPlayerId)!;
-      const prevClosed = playerHits.filter((h) => h >= 3).length;
-
-      let hitsThisTurn = 0;
-      for (const t of currentThrows) {
-        const targetIdx = targets.findIndex((target) =>
-          (target.sectionIds as string[]).includes(t.sectionId),
-        );
-        if (targetIdx !== -1 && playerHits[targetIdx] < 3) {
-          hitsThisTurn++;
-        }
-        applyThrow(playerHits, targets, t.sectionId);
-      }
-
-      const nowClosed = playerHits.filter((h) => h >= 3).length;
-      playerStats.totalTargetsClosed += nowClosed - prevClosed;
-      playerStats.totalHits += hitsThisTurn;
-      playerStats.totalTurnsPlayed += 1;
-
-      currentThrows.length = 0;
-      turnIndex++;
-    }
+  for (const turn of state.turnHistory) {
+    const playerStats = stats.get(turn.playerId)!;
+    playerStats.totalTargetsClosed += turn.targetsClosed;
+    playerStats.totalHits += turn.effectiveHits;
+    playerStats.totalTurnsPlayed += 1;
   }
 
   return stats;
+}
+
+function targetIndexOf(
+  targets: CricketGame["config"]["targets"],
+  sectionId: SectionId,
+): number {
+  return targets.findIndex((t) =>
+    (t.sectionIds as string[]).includes(sectionId),
+  );
 }
 
 function applyThrow(
@@ -144,21 +132,12 @@ function applyThrow(
   targets: CricketGame["config"]["targets"],
   sectionId: SectionId,
 ): void {
-  const targetIdx = targets.findIndex((t) =>
-    (t.sectionIds as string[]).includes(sectionId),
-  );
+  const targetIdx = targetIndexOf(targets, sectionId);
   if (targetIdx === -1) return;
   playerHits[targetIdx] = Math.min(
     3,
     playerHits[targetIdx] + multiplierOf(sectionId),
   );
-}
-
-function multiplierOf(sectionId: SectionId): number {
-  if (sectionId === "SB") return 1;
-  if (sectionId === "DB") return 2;
-  if (sectionId === "OUT") return 0;
-  return sectionId[0] === "T" ? 3 : sectionId[0] === "D" ? 2 : 1;
 }
 
 function allClosed(playerHits: number[]): boolean {

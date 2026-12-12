@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { computeGameState, computeLiveStats } from "./halve-it";
+import { computeGameState, computeLiveStats as statsFromState } from "./halve-it";
 import type { HalveItGame, GameEvent, SectionId } from "~/core/types";
+
+const computeLiveStats = (game: Parameters<typeof statsFromState>[0], events: GameEvent[]) =>
+  statsFromState(game, computeGameState(game, events) as never);
+
 
 const game: HalveItGame = {
   id: 1,
@@ -47,24 +51,23 @@ const coords = { x: 0, y: 0 };
 function throw_(
   playerId: number,
   sectionId: SectionId,
-  throwIndex: 1 | 2 | 3,
+  _throwIndex: 1 | 2 | 3,
 ): GameEvent {
   return {
     id: Math.random() as unknown as number,
     gameId: 1,
     type: "throwRecorded",
     createdAt: new Date(),
-    payload: { playerId, sectionId, coordinates: coords, throwIndex },
+    payload: { sectionId, coordinates: coords },
   };
 }
 
-function confirm(playerId: number): GameEvent {
+function confirm(_playerId: number): GameEvent {
   return {
     id: Math.random() as unknown as number,
     gameId: 1,
     type: "turnConfirmed",
     createdAt: new Date(),
-    payload: { playerId },
   };
 }
 

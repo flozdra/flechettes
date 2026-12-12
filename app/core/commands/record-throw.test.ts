@@ -26,7 +26,7 @@ beforeEach(async () => {
 
 describe("recordThrowCommand", () => {
   describe("insertion de l'event", () => {
-    it("insère un ThrowRecorded avec le playerId du joueur courant", async () => {
+    it("insère un ThrowRecorded avec la section et les coordonnées", async () => {
       const gameId = await seedGame({ playerIds: [1, 2] });
 
       await recordThrowCommand(gameId, "T20", coords);
@@ -35,53 +35,8 @@ describe("recordThrowCommand", () => {
       expect(events).toHaveLength(1);
       expect(events[0].type).toBe("throwRecorded");
       expect(events[0].payload).toMatchObject({
-        playerId: 1,
         sectionId: "T20",
         coordinates: coords,
-      });
-    });
-  });
-
-  describe("throwIndex", () => {
-    it("throwIndex=1 pour le premier lancer du tour", async () => {
-      const gameId = await seedGame();
-      await recordThrowCommand(gameId, "S1", coords);
-      const events = await db.events.where({ gameId }).toArray();
-      expect(events[0].payload).toMatchObject({ throwIndex: 1 });
-    });
-
-    it("throwIndex=2 pour le deuxième lancer du tour", async () => {
-      const gameId = await seedGame();
-      await recordThrowCommand(gameId, "S1", coords);
-      await recordThrowCommand(gameId, "S2", coords);
-      const events = await db.events.where({ gameId }).sortBy("id");
-      expect(events[1].payload).toMatchObject({ throwIndex: 2 });
-    });
-
-    it("throwIndex=3 pour le troisième lancer du tour", async () => {
-      const gameId = await seedGame();
-      await recordThrowCommand(gameId, "S1", coords);
-      await recordThrowCommand(gameId, "S2", coords);
-      await recordThrowCommand(gameId, "S3", coords);
-      const events = await db.events.where({ gameId }).sortBy("id");
-      expect(events[2].payload).toMatchObject({ throwIndex: 3 });
-    });
-
-    it("throwIndex repart à 1 après TurnConfirmed", async () => {
-      const gameId = await seedGame();
-      await recordThrowCommand(gameId, "S1", coords);
-      await db.events.add({
-        gameId,
-        type: "turnConfirmed",
-        createdAt: new Date(),
-        payload: { playerId: 1 },
-      });
-      await recordThrowCommand(gameId, "S5", coords);
-      const events = await db.events.where({ gameId }).sortBy("id");
-      // dernier event = lancer du joueur 2, throwIndex=1
-      expect(events[events.length - 1].payload).toMatchObject({
-        throwIndex: 1,
-        playerId: 2,
       });
     });
   });

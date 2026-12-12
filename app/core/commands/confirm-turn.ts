@@ -1,5 +1,6 @@
 import { db } from "~/core/db";
 import { computeGameState } from "~/core/engine";
+import type { TurnConfirmedEvent } from "~/core/types";
 
 export async function confirmTurnCommand(gameId: number): Promise<void> {
   await db.transaction("rw", db.games, db.events, async () => {
@@ -10,16 +11,18 @@ export async function confirmTurnCommand(gameId: number): Promise<void> {
     const state = computeGameState(game, events);
     if (!state.canConfirm) return;
 
-    await db.events.add({
+    const event: Omit<TurnConfirmedEvent, "id"> = {
       gameId,
       type: "turnConfirmed",
       createdAt: new Date(),
-      payload: { playerId: state.currentPlayerId },
-    });
+    };
+    await db.events.add(event as TurnConfirmedEvent);
 
     // winnerId is derived from the event log; keep the Game row in sync.
-    const allEvents = await db.events.where({ gameId }).sortBy("id");
-    const newState = computeGameState(game, allEvents);
-    await db.games.update(gameId, { winnerId: newState.winnerId });
+    const { winnerId } = computeGameState(game, [
+      ...events,
+      event as TurnConfirmedEvent,
+    ]);
+    await db.games.update(gameId, { winnerId });
   });
 }

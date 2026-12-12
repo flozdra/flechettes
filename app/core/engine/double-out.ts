@@ -1,11 +1,12 @@
+import { Sections } from "~/core/sections";
 import type {
   DoubleOutGame,
   DoubleOutGameState,
   DoubleOutGameStats,
+  DoubleOutTurnHistoryEntry,
   GameEvent,
   SectionId,
   ThrowInTurn,
-  TurnHistoryEntry,
 } from "~/core/types";
 
 export function computeGameState(
@@ -23,7 +24,7 @@ export function computeGameState(
   let isBust = false;
   let isFinished = false;
   let winnerId: number | null = null;
-  const turnHistory: TurnHistoryEntry[] = [];
+  const turnHistory: DoubleOutTurnHistoryEntry[] = [];
   const currentThrows: ThrowInTurn[] = [];
   let scoreAtTurnStart = new Map(scores);
 
@@ -32,11 +33,11 @@ export function computeGameState(
     const currentPlayerId = playerIds[turnIndex % playerIds.length];
 
     if (event.type === "throwRecorded") {
-      const { sectionId, coordinates, throwIndex } = event.payload;
-      currentThrows.push({ sectionId, coordinates, throwIndex });
+      const { sectionId } = event.payload;
+      currentThrows.push(event.payload);
 
       if (!isBust) {
-        const remaining = scores.get(currentPlayerId)! - scoreOf(sectionId);
+        const remaining = scores.get(currentPlayerId)! - Sections[sectionId].score;
         if (isBustScore(remaining, sectionId, doubleOut)) {
           isBust = true;
         } else {
@@ -57,6 +58,8 @@ export function computeGameState(
         playerId: currentPlayerId,
         throws: [...currentThrows],
         isBust: wasBust,
+        scoreBefore: scoreAtTurnStart.get(currentPlayerId)!,
+        scoreAfter: scores.get(currentPlayerId)!,
       });
       currentThrows.length = 0;
       isBust = false;
@@ -93,13 +96,10 @@ export function computeGameState(
 
 export function computeLiveStats(
   game: DoubleOutGame,
-  events: GameEvent[],
+  state: DoubleOutGameState,
 ): Map<number, DoubleOutGameStats> {
-  const { playerIds, config } = game;
-  const { startingScore, doubleOut } = config;
-
   const stats = new Map<number, DoubleOutGameStats>(
-    playerIds.map((id) => [
+    game.playerIds.map((id) => [
       id,
       {
         totalDartsThrown: 0,
@@ -113,79 +113,29 @@ export function computeLiveStats(
     ]),
   );
 
-  const scores = new Map<number, number>(
-    playerIds.map((id) => [id, startingScore]),
-  );
-  let turnIndex = 0;
-  let isBust = false;
-  let isFinished = false;
-  const currentThrows: ThrowInTurn[] = [];
-  let scoreAtTurnStart = new Map(scores);
+  for (const turn of state.turnHistory) {
+    const playerStats = stats.get(turn.playerId)!;
+    playerStats.totalDartsThrown += turn.throws.length;
+    playerStats.totalTurnsPlayed += 1;
+    playerStats.totalScoreThrown += turn.scoreBefore - turn.scoreAfter;
+    if (turn.scoreBefore <= 170) playerStats.totalCheckoutAttempts += 1;
 
-  for (const event of events) {
-    if (isFinished) break;
-    const currentPlayerId = playerIds[turnIndex % playerIds.length];
-
-    if (event.type === "throwRecorded") {
-      const { sectionId, coordinates, throwIndex } = event.payload;
-      currentThrows.push({ sectionId, coordinates, throwIndex });
-
-      if (!isBust) {
-        const remaining = scores.get(currentPlayerId)! - scoreOf(sectionId);
-        if (isBustScore(remaining, sectionId, doubleOut)) {
-          isBust = true;
-        } else {
-          scores.set(currentPlayerId, remaining);
-        }
-      }
-    } else {
-      // turnConfirmed
-      const playerStats = stats.get(currentPlayerId)!;
-      const startScore = scoreAtTurnStart.get(currentPlayerId)!;
-      const wasBust = isBust;
-
-      if (isBust) scores.set(currentPlayerId, startScore);
-
-      playerStats.totalDartsThrown += currentThrows.length;
-      playerStats.totalTurnsPlayed += 1;
-      if (startScore <= 170) playerStats.totalCheckoutAttempts += 1;
-
-      if (!wasBust && scores.get(currentPlayerId) === 0) {
-        isFinished = true;
-        playerStats.totalCheckoutsConverted += 1;
-        playerStats.bestFinishAny = bestOf(
-          playerStats.bestFinishAny,
-          startScore,
+    if (!turn.isBust && turn.scoreAfter === 0) {
+      playerStats.totalCheckoutsConverted += 1;
+      playerStats.bestFinishAny = bestOf(
+        playerStats.bestFinishAny,
+        turn.scoreBefore,
+      );
+      if (turn.throws[turn.throws.length - 1]?.sectionId.startsWith("D")) {
+        playerStats.bestFinishDouble = bestOf(
+          playerStats.bestFinishDouble,
+          turn.scoreBefore,
         );
-        const lastThrow = currentThrows[currentThrows.length - 1];
-        if (lastThrow?.sectionId.startsWith("D")) {
-          playerStats.bestFinishDouble = bestOf(
-            playerStats.bestFinishDouble,
-            startScore,
-          );
-        }
       }
-
-      currentThrows.length = 0;
-      isBust = false;
-      turnIndex++;
-      scoreAtTurnStart = new Map(scores);
     }
   }
 
-  for (const [playerId, playerStats] of stats) {
-    playerStats.totalScoreThrown = startingScore - scoreAtTurnStart.get(playerId)!;
-  }
-
   return stats;
-}
-
-function scoreOf(sectionId: SectionId): number {
-  if (sectionId === "OUT") return 0;
-  if (sectionId === "SB") return 25;
-  if (sectionId === "DB") return 50;
-  const multiplier = sectionId[0] === "D" ? 2 : sectionId[0] === "T" ? 3 : 1;
-  return multiplier * parseInt(sectionId.slice(1), 10);
 }
 
 function isBustScore(
