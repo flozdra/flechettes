@@ -33,8 +33,7 @@ export function computeGameState(
 
     if (event.type === "throwRecorded") {
       currentThrows.push(event.payload);
-    } else {
-      // turnConfirmed
+    } else if (event.type === "turnConfirmed") {
       const target = targetSequence[roundIndex];
       const scored = currentThrows
         .filter((t) => (target.sectionIds as string[]).includes(t.sectionId))

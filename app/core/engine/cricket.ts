@@ -45,8 +45,7 @@ export function computeGameState(
         turnEffectiveHits += 1;
         if (playerHits[targetIdx] >= 3) turnTargetsClosed += 1;
       }
-    } else {
-      // turnConfirmed
+    } else if (event.type === "turnConfirmed") {
       turnHistory.push({
         playerId: currentPlayerId,
         throws: [...currentThrows],
