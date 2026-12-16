@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { NuxtError } from "#app";
+import { db } from "~/core/db";
 
 const props = defineProps<{ error: NuxtError }>();
 
-function handleError(clearStorage?: boolean) {
+async function handleError(clearStorage?: boolean) {
   if (clearStorage) {
     localStorage.clear();
+    await db.delete();
+    // Hard reload: the closed Dexie instance must be re-created from scratch
+    window.location.href = "/";
+    return;
   }
   clearError({ redirect: "/" });
 }

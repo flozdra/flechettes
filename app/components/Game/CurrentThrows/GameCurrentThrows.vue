@@ -1,16 +1,19 @@
 <script lang="ts" setup>
+import type { Section, ThrowInTurn } from "~/core/types";
+import { Sections } from "~/core/sections";
+
 interface Props {
   canUndo: boolean;
-  currentThrows: DartThrowRecord[];
+  currentThrows: ThrowInTurn[];
   invalidTurn?: boolean;
   showScore?: boolean;
-  winningCombination?: DartThrow[];
+  winningCombination?: Section[];
 }
 const props = defineProps<Props>();
 const emits = defineEmits<{ undo: []; confirmThrows: [] }>();
 
 const currentThrowsScore = computed(() =>
-  props.currentThrows.reduce((sum, record) => sum + record.dartThrow.score, 0),
+  props.currentThrows.reduce((sum, record) => sum + Sections[record.sectionId].score, 0),
 );
 
 /*
@@ -66,7 +69,7 @@ watch(
           class="font-bold"
           :class="invalidTurn && 'text-error'"
         >
-          {{ currentThrows[i - 1].dartThrow.id }}
+          {{ currentThrows[i - 1].sectionId }}
         </span>
         <span
           v-else-if="winningCombination?.[i - 1 - currentThrows.length]"

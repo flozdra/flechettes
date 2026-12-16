@@ -1,6 +1,9 @@
-export type Combination = { total: number; throws: DartThrow[] };
+import type { Section } from "~/core/types";
+import { Sections } from "~/core/sections";
 
-const allThrows = Object.values(DartThrows).filter(({ id }) => id !== "OUT");
+export type Combination = { total: number; throws: Section[] };
+
+const allThrows = Object.values(Sections).filter(({ id }) => id !== "OUT");
 
 /** Possible combinations to end the game with 1 dart */
 const oneDartCombinations: Combination[] = [];
@@ -39,23 +42,23 @@ for (let i = allThrows.length - 1; i >= 0; i--) {
 
 export function getBestCombination(
   remainingScore: number,
-  currentThrows: DartThrow[],
-  endWithDouble: boolean
+  currentThrows: Section[],
+  endWithDouble: boolean,
 ) {
   const possibleCombinations =
     currentThrows.length === 0
       ? threeDartsCombinations
       : currentThrows.length === 1
-      ? twoDartsCombinations
-      : currentThrows.length === 2
-      ? oneDartCombinations
-      : [];
+        ? twoDartsCombinations
+        : currentThrows.length === 2
+          ? oneDartCombinations
+          : [];
 
   // Find the winning combinations
   const winningCombinations = possibleCombinations.filter(
     (c) =>
       c.total === remainingScore &&
-      (!endWithDouble || c.throws[c.throws.length - 1].id.startsWith("D"))
+      (!endWithDouble || c.throws[c.throws.length - 1].id.startsWith("D")),
   );
 
   if (endWithDouble) {
@@ -65,7 +68,7 @@ export function getBestCombination(
         a.throws.length - b.throws.length ||
         b.throws[2]?.score - a.throws[2]?.score ||
         b.throws[1]?.score - a.throws[1]?.score ||
-        b.throws[0]?.score - a.throws[0]?.score
+        b.throws[0]?.score - a.throws[0]?.score,
     );
   } else {
     // Sort to get shorted combination with the highest score first
@@ -74,7 +77,7 @@ export function getBestCombination(
         a.throws.length - b.throws.length ||
         a.throws[0]?.score - b.throws[0]?.score ||
         a.throws[1]?.score - b.throws[1]?.score ||
-        a.throws[2]?.score - b.throws[2]?.score
+        a.throws[2]?.score - b.throws[2]?.score,
     );
   }
 

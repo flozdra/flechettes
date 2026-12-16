@@ -1,14 +1,17 @@
 <script lang="ts" setup>
+import { Sections } from "~/core/sections";
+import type { ThrowInTurn } from "~/core/types";
+
 interface Props {
   playerNames: string[];
-  throws: DartThrowRecord[][];
+  throws: ThrowInTurn[][];
   showTotal?: boolean;
 }
 const props = defineProps<Props>();
 
 /** Stack of all throws made in the game */
 const throwStack = computed(() => {
-  const stack: { player: string; throws: DartThrowRecord[] }[] = [];
+  const stack: { player: string; throws: ThrowInTurn[] }[] = [];
   for (const [i, turnThrows] of props.throws.entries()) {
     const playerIndex = i % props.playerNames.length;
     const player = props.playerNames[playerIndex];
@@ -60,18 +63,18 @@ function highlightPlayer(player: string | null) {
             @click="highlightPlayer(null)"
           >
             <td class="text-center">
-              {{ turn.throws[0]?.dartThrow.id ?? "-" }}
+              {{ turn.throws[0]?.sectionId ?? "-" }}
             </td>
             <td class="text-center">
-              {{ turn.throws[1]?.dartThrow.id ?? "-" }}
+              {{ turn.throws[1]?.sectionId ?? "-" }}
             </td>
             <td class="text-center">
-              {{ turn.throws[2]?.dartThrow.id ?? "-" }}
+              {{ turn.throws[2]?.sectionId ?? "-" }}
             </td>
             <td v-if="showTotal" class="bg-accented/25 font-bold">
               {{
                 turn.throws.reduce(
-                  (sum, record) => sum + record.dartThrow.score,
+                  (sum, record) => sum + Sections[record.sectionId].score,
                   0,
                 )
               }}

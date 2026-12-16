@@ -1,8 +1,37 @@
 <script lang="ts" setup>
-import { useLocalStorage } from "@vueuse/core";
+import { countPendingLegacyGames, migrateLegacyGames } from "~/core/migration/run";
 
-const knownPlayers = useLocalStorage<string[]>("known-players", []);
 const settings = useSettings();
+
+/** Old (v1/v2 localStorage) games not yet copied to IndexedDB */
+const pendingLegacy = ref<number | null>(null);
+const migrating = ref(false);
+const migrationMessage = ref("");
+
+async function refreshPendingLegacy() {
+  pendingLegacy.value = await countPendingLegacyGames();
+}
+refreshPendingLegacy();
+
+async function runMigration() {
+  migrating.value = true;
+  migrationMessage.value = "";
+  try {
+    const report = await migrateLegacyGames();
+    migrationMessage.value =
+      `${report.migrated} partie(s) migrée(s)` +
+      (report.skipped.length
+        ? `, ${report.skipped.length} ignorée(s) : ${report.skipped
+            .map((s) => `${s.key} (${s.reason})`)
+            .join(", ")}`
+        : "");
+  } catch (error) {
+    migrationMessage.value = `Échec de la migration : ${String(error)}`;
+  } finally {
+    migrating.value = false;
+    await refreshPendingLegacy();
+  }
+}
 
 const shortcuts = [
   { key: "⌫", action: "Annuler la dernière flèche" },
@@ -42,42 +71,28 @@ const shortcuts = [
           </div>
         </div>
 
-        <UTable
-          :data="knownPlayers"
-          :columns="[
-            { accessorKey: 'name', header: 'Joueurs enregistrés' },
-            { id: 'actions' },
-          ]"
-          class="max-h-[360px]"
-          :ui="{ th: 'px-0 py-1', td: 'px-0 py-1' }"
-          sticky
-        >
-          <template #name-cell="{ cell }">{{ cell.row.original }}</template>
-          <template #actions-cell="{ cell }">
-            <div class="text-right">
-              <UDropdownMenu
-                :content="{ align: 'end' }"
-                :items="[
-                  {
-                    label: 'Supprimer',
-                    onSelect: () => {
-                      knownPlayers = knownPlayers.filter(
-                        (p) => p !== cell.row.original,
-                      );
-                    },
-                  },
-                ]"
-              >
-                <UButton
-                  icon="i-lucide-ellipsis-vertical"
-                  color="neutral"
-                  variant="ghost"
-                  class="ml-auto"
-                />
-              </UDropdownMenu>
-            </div>
-          </template>
-        </UTable>
+        <div>
+          <p class="font-semibold mb-3 text-highlighted">Anciennes parties</p>
+          <p class="mb-2 text-xs">
+            <template v-if="pendingLegacy === null">Recherche…</template>
+            <template v-else-if="pendingLegacy === 0">
+              Toutes les anciennes parties sont migrées.
+            </template>
+            <template v-else>
+              {{ pendingLegacy }} partie(s) de l'ancienne version à migrer.
+            </template>
+          </p>
+          <UButton
+            v-if="pendingLegacy"
+            :loading="migrating"
+            :disabled="migrating"
+            label="Migrer les anciennes parties"
+            color="neutral"
+            variant="outline"
+            @click="runMigration"
+          />
+          <p v-if="migrationMessage" class="mt-2 text-xs">{{ migrationMessage }}</p>
+        </div>
 
         <div>
           <p class="font-semibold mb-3 text-highlighted">Raccourcis clavier</p>

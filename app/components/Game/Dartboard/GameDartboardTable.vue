@@ -1,46 +1,51 @@
 <script lang="ts" setup>
+import {
+  Colors,
+  type Section,
+  type SectionId,
+  type ThrowInTurn,
+} from "~/core/types";
+import { Sections } from "~/core/sections";
+
 const props = defineProps<{
   disabled?: boolean;
-  hits: DartThrowRecord[];
-  highlights?: DartThrowId[];
+  hits: ThrowInTurn[];
+  highlights?: SectionId[];
   /** Only display cricket numbers */
   onlyCricket?: boolean;
 }>();
 
 const emit = defineEmits<{
-  hit: [dartThrow: DartThrow, coordinates: ThrowCoordinates];
+  hit: [section: Section];
 }>();
 
 const settings = useSettings();
 const sounds = useSounds();
 
-/**
- * Emit a new hit event with dummy coordinates (0,0) since this is not a dartboard
- */
-function emitNewHit(dartThrow: DartThrow) {
-  const coordinates = { x: -100, y: -100 };
-  emit("hit", dartThrow, coordinates);
+/** The grid gives no position on the board, so the hit carries no coordinates. */
+function emitNewHit(section: Section) {
+  emit("hit", section);
   sounds.hitDart.play();
 }
 
 /**
  * Define the attributes for each button of the table
  */
-function getAttributes(dartThrow: DartThrow) {
+function getAttributes(section: Section) {
   const highlightEnabled =
     settings.value.highlightNumbers && props.highlights?.length;
 
   const isHighlighted =
     highlightEnabled &&
-    props.highlights.includes(dartThrow.id) &&
-    dartThrow.id !== "OUT";
+    props.highlights.includes(section.id) &&
+    section.id !== "OUT";
 
   const backgroundColor =
-    dartThrow.id === "DB" || dartThrow.id.startsWith("T")
-      ? DartColors.Red
-      : dartThrow.id === "SB" || dartThrow.id.startsWith("D")
-        ? DartColors.Green
-        : DartColors.Black;
+    section.id === "DB" || section.id.startsWith("T")
+      ? Colors.Red
+      : section.id === "SB" || section.id.startsWith("D")
+        ? Colors.Green
+        : Colors.Black;
 
   return {
     class: [
@@ -53,24 +58,24 @@ function getAttributes(dartThrow: DartThrow) {
     disabled: props.disabled,
     touchAction: "manipulation",
     style: { backgroundColor: backgroundColor + "CC" }, // Opacity 80%
-    onClick: () => emitNewHit(dartThrow),
+    onClick: () => emitNewHit(section),
   };
 }
 
-const SimpleDartThrows = computed(() => {
-  return Object.values(DartThrows)
+const SimpleSections = computed(() => {
+  return Object.values(Sections)
     .filter(({ id }) => id.startsWith("S") && id !== "SB")
     .filter(({ score }) => (props.onlyCricket ? score >= 15 : true))
     .reverse();
 });
-const DoubleDartThrows = computed(() => {
-  return Object.values(DartThrows)
+const DoubleSections = computed(() => {
+  return Object.values(Sections)
     .filter(({ id }) => id.startsWith("D") && id !== "DB")
     .filter(({ score }) => (props.onlyCricket ? score >= 30 : true))
     .reverse();
 });
-const TripleDartThrows = computed(() => {
-  return Object.values(DartThrows)
+const TripleSections = computed(() => {
+  return Object.values(Sections)
     .filter(({ id }) => id.startsWith("T"))
     .filter(({ score }) => (props.onlyCricket ? score >= 45 : true))
     .reverse();
@@ -81,43 +86,43 @@ const TripleDartThrows = computed(() => {
   <div class="gap-0.5 grid grid-cols-3 text-center">
     <!-- First column -->
     <div class="gap-0.5 grid grid-cols-2">
-      <button class="col-span-2" v-bind="getAttributes(DartThrows.OUT)">
-        {{ DartThrows.OUT.id }}
+      <button class="col-span-2" v-bind="getAttributes(Sections.OUT)">
+        {{ Sections.OUT.id }}
       </button>
       <button
-        v-for="dartThrow in SimpleDartThrows"
-        :key="dartThrow.id"
-        v-bind="getAttributes(dartThrow)"
+        v-for="section in SimpleSections"
+        :key="section.id"
+        v-bind="getAttributes(section)"
       >
-        {{ dartThrow.id }}
+        {{ section.id }}
       </button>
     </div>
 
     <!-- Second column -->
     <div class="gap-0.5 grid grid-cols-2">
-      <button class="col-span-2" v-bind="getAttributes(DartThrows.SB)">
-        {{ DartThrows.SB.id }}
+      <button class="col-span-2" v-bind="getAttributes(Sections.SB)">
+        {{ Sections.SB.id }}
       </button>
       <button
-        v-for="dartThrow in DoubleDartThrows"
-        :key="dartThrow.id"
-        v-bind="getAttributes(dartThrow)"
+        v-for="section in DoubleSections"
+        :key="section.id"
+        v-bind="getAttributes(section)"
       >
-        {{ dartThrow.id }}
+        {{ section.id }}
       </button>
     </div>
 
     <!-- Third column -->
     <div class="gap-0.5 grid grid-cols-2">
-      <button class="col-span-2" v-bind="getAttributes(DartThrows.DB)">
-        {{ DartThrows.DB.id }}
+      <button class="col-span-2" v-bind="getAttributes(Sections.DB)">
+        {{ Sections.DB.id }}
       </button>
       <button
-        v-for="dartThrow in TripleDartThrows"
-        :key="dartThrow.id"
-        v-bind="getAttributes(dartThrow)"
+        v-for="section in TripleSections"
+        :key="section.id"
+        v-bind="getAttributes(section)"
       >
-        {{ dartThrow.id }}
+        {{ section.id }}
       </button>
     </div>
   </div>

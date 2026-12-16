@@ -41,6 +41,7 @@ const items = computed<NavigationMenuItem[]>(() => [
       <template #right>
         <UColorModeButton />
         <AppSoundboard />
+        <AppPlayers />
         <AppSettings />
         <UButton
           color="neutral"
