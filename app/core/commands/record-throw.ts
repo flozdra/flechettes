@@ -5,7 +5,7 @@ import type { SectionId, ThrowCoordinates } from "~/core/types";
 export async function recordThrowCommand(
   gameId: number,
   sectionId: SectionId,
-  coordinates: ThrowCoordinates,
+  coordinates?: ThrowCoordinates,
 ): Promise<void> {
   await db.transaction("rw", db.games, db.events, async () => {
     const game = await db.games.get(gameId);

@@ -59,7 +59,8 @@ export type ThrowRecordedEvent = CommonEvent & {
   type: "throwRecorded";
   payload: {
     sectionId: SectionId;
-    coordinates: ThrowCoordinates;
+    /** Where the dart landed. Absent when entered from the button grid. */
+    coordinates?: ThrowCoordinates;
   };
 };
 

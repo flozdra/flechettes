@@ -22,7 +22,7 @@ export const LEGACY_KEY_PREFIXES = ["double-out-", "cricket-", "halve-it-"];
 
 const SECTION_ID_RE = /^(OUT|SB|DB|[SDT](?:[1-9]|1\d|20))$/;
 
-type LegacyThrow = { sectionId: SectionId; coordinates: ThrowCoordinates };
+type LegacyThrow = { sectionId: SectionId; coordinates?: ThrowCoordinates };
 
 export type LegacyGameDraft = {
   legacyKey: string;
@@ -44,6 +44,13 @@ function fail(reason: string): ParseResult {
   return { ok: false, reason };
 }
 
+/** The old button grid stored a dummy (-100, -100) instead of a position. */
+function realCoordinates(
+  c: ThrowCoordinates | undefined,
+): ThrowCoordinates | undefined {
+  return !c || (c.x === -100 && c.y === -100) ? undefined : c;
+}
+
 /** Returns null if any record is malformed. */
 function parseRecords(records: unknown): LegacyThrow[] | null {
   if (!Array.isArray(records)) return null;
@@ -53,7 +60,7 @@ function parseRecords(records: unknown): LegacyThrow[] | null {
     if (typeof id !== "string" || !SECTION_ID_RE.test(id)) return null;
     throws.push({
       sectionId: id as SectionId,
-      coordinates: record.coordinates as ThrowCoordinates,
+      coordinates: realCoordinates(record.coordinates),
     });
   }
   return throws;

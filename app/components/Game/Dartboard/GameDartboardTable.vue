@@ -3,7 +3,6 @@ import {
   Colors,
   type Section,
   type SectionId,
-  type ThrowCoordinates,
   type ThrowInTurn,
 } from "~/core/types";
 import { Sections } from "~/core/sections";
@@ -17,18 +16,15 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  hit: [section: Section, coordinates: ThrowCoordinates];
+  hit: [section: Section];
 }>();
 
 const settings = useSettings();
 const sounds = useSounds();
 
-/**
- * Emit a new hit event with dummy coordinates (0,0) since this is not a dartboard
- */
+/** The grid gives no position on the board, so the hit carries no coordinates. */
 function emitNewHit(section: Section) {
-  const coordinates = { x: -100, y: -100 };
-  emit("hit", section, coordinates);
+  emit("hit", section);
   sounds.hitDart.play();
 }
 

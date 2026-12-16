@@ -5,7 +5,7 @@ import type { SectionId, ThrowCoordinates } from "./board";
 
 export type ThrowInTurn = {
   sectionId: SectionId;
-  coordinates: ThrowCoordinates;
+  coordinates?: ThrowCoordinates;
 };
 
 export type TurnHistoryEntry = {

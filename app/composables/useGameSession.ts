@@ -60,7 +60,7 @@ export function useGameSession<
     () => currentThrows.value.length > 0 || throwStack.value.length > 0,
   );
 
-  const recordThrow = (section: Section, coordinates: ThrowCoordinates) =>
+  const recordThrow = (section: Section, coordinates?: ThrowCoordinates) =>
     recordThrowCommand(gameId, section.id, coordinates);
   const confirmTurn = () => confirmTurnCommand(gameId);
   const undo = () => undoCommand(gameId);

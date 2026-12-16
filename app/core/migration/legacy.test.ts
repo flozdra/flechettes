@@ -49,6 +49,22 @@ describe("parseLegacyGame", () => {
     ]);
   });
 
+  it("ignore la position factice de l'ancienne grille de boutons", () => {
+    const result = parseLegacyGame("double-out-1", {
+      id: "double-out-1",
+      createdAt: 1700000000000,
+      initialScore: 501,
+      endWithDouble: true,
+      players: ["Flo", "Max"],
+      throws: [[{ ...rec("S20"), coordinates: { x: -100, y: -100 } }, rec("S5")]],
+      version: 2,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.draft.turns[0][0].coordinates).toBeUndefined();
+    expect(result.draft.turns[0][1].coordinates).toBeDefined();
+  });
+
   it("rejette une section inconnue", () => {
     const result = parseLegacyGame("cricket-3", {
       createdAt: 1,

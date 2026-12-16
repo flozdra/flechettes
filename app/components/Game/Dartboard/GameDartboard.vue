@@ -61,7 +61,7 @@ function handleMove(evt: MouseEvent, section: Section) {
  * Draw the hit markers on the dartboard
  */
 function drawHitMarker(hit: ThrowInTurn) {
-  if (!board.value) return;
+  if (!board.value || !hit.coordinates) return;
 
   const color = Sections[hit.sectionId].color;
   // Override the color if it's beige or black

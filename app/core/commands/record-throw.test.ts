@@ -41,6 +41,17 @@ describe("recordThrowCommand", () => {
     });
   });
 
+  describe("sans coordonnées (saisie par la grille)", () => {
+    it("enregistre le lancer sans coordonnées", async () => {
+      const gameId = await seedGame();
+
+      await recordThrowCommand(gameId, "T20");
+
+      const [event] = await db.events.where({ gameId }).toArray();
+      expect(event.payload).toEqual({ sectionId: "T20", coordinates: undefined });
+    });
+  });
+
   describe("guard canRecordThrow=false", () => {
     it("ne fait rien si 3 lancers ont déjà été posés dans le tour", async () => {
       const gameId = await seedGame();
